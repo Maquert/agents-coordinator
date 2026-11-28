@@ -1,31 +1,35 @@
 {
-  "sidecars": {
-    "ecelyo-tactic-ci": {
-      "enabled": true,
-      "projectId": "e5e62007-3272-40a2-b61c-c9e278cadd58",
-      "resolvedPermissions": null,
-      "schemaVersion": 1
+  "sidecars":  {
+    "cartenario-tactic-maintenance":  {
+      "enabled":  true,
+      "projectId":  "0a66fbf3-b21f-4eac-a8a8-62266cc3f971",
+      "schemaVersion":  1,
+      "resolvedPermissions":  {
+        "workspaceUris":  [
+          "file:///Users/mhjaso/Developer/Projects/Cartenario"
+        ]
+      }
     },
-    "papiplan-complete-tactic": {
-      "enabled": false,
-      "projectId": "964e8a66-5d0e-41cc-af46-f7de52cb4fd5"
+    "ecelyo-tactic-ci":  {
+      "enabled":  true,
+      "projectId":  "e5e62007-3272-40a2-b61c-c9e278cadd58",
+      "schemaVersion":  1
     },
-    "swarm/swarm_board": {
-      "projectId": "5a284807-3f2a-47a6-9acd-0e3a2309fcf3",
-      "resolvedPermissions": {},
-      "schemaVersion": 1
+    "papiplan-complete-tactic":  {
+      "enabled":  false,
+      "projectId":  "964e8a66-5d0e-41cc-af46-f7de52cb4fd5"
     },
-    "turnia-complete-tactic": {
-      "enabled": false,
-      "projectId": "0a637a88-c4d7-4bbf-9b5e-189f5829efa7",
-      "schemaVersion": 1
+    "swarm/swarm_board":  {
+      "projectId":  "5a284807-3f2a-47a6-9acd-0e3a2309fcf3",
+      "schemaVersion":  1,
+      "resolvedPermissions":  {}
     }
   },
-  "userSettings": {
-    "autoExecutionPolicy": "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER",
-    "enableTerminalSandbox": false,
-    "globalPermissionGrants": {
-      "allow": [
+  "userSettings":  {
+    "autoExecutionPolicy":  "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER",
+    "enableTerminalSandbox":  false,
+    "globalPermissionGrants":  {
+      "allow":  [
         "read_file(/Users/mhjaso/.gemini)",
         "read_file(/Users/mhjaso/.agents)",
         "command(curl -s \"http://localhost:8080/tasks/7EB2AC5E-2F4B-4AE1-A350-35A47AD16D70\")",
@@ -63,12 +67,12 @@
         "command(curl -s \"http://macbook-pro-16-de-miguel-local-deep-nova.local:8080/tasks/priority\")"
       ]
     },
-    "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW",
-    "permissionGrantsV2Migrated": true,
-    "remoteControlEnabled": true,
-    "remoteControlHostname": "macbook-pro-16-de-miguel-local-deep-nova",
-    "sandboxEnabledAtV2Migration": false,
-    "themeMode": "THEME_MODE_INHERIT",
-    "verboseAgentChat": false
+    "verboseAgentChat":  false,
+    "nonWorkspaceFileAccessPolicy":  "AGENT_SETTING_POLICY_ALLOW",
+    "themeMode":  "THEME_MODE_INHERIT",
+    "remoteControlEnabled":  true,
+    "remoteControlHostname":  "macbook-pro-16-de-miguel-local-deep-nova",
+    "permissionGrantsV2Migrated":  true,
+    "sandboxEnabledAtV2Migration":  false
   }
 }
