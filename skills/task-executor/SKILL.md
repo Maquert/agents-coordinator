@@ -407,11 +407,27 @@ explicitly requires that completed state and all tasks are resolved. Agents are 
 from archiving, closing, deleting, or otherwise hiding tactics. Accomplishing a tactic and archiving
 it are distinct operations; archival remains a human-owned lifecycle action. A finished current-week
 Maintenance tactic may be reopened or reused when additional work arrives during the same week.
-The summary must contain a Markdown table with the tactic name and every task the agent worked on
-whose final state is `finished` or `blocked`, plus each task's state and its pull-request URL/state
-(`N/A` when no pull request exists). After the table, identify any remaining unresolved tasks or
-gates so the human can see what is left. End with a brief, short summary of what was completed and
-what remains; explicitly say when nothing remains.
+The summary must contain one Markdown table for all tasks the agent worked on whose final state
+is `finished` or `blocked`. Use one column per task and exactly these context rows: `System`,
+`Project`, `Tactic`, and `Task`. Repeat the system, project, and tactic values in each task column so
+every column is self-contained. In each `Task` cell, include the exact task title and ID, its final
+state, and its pull-request URL and state (`N/A` when no pull request exists). Keep task-level
+validation, branch, cleanup, acceptance-criteria, and timing evidence in the surrounding summary.
+For a single task, use one task column; for two or more tasks, summarize all of them in the same
+table rather than creating one table per task.
+
+Use this shape:
+
+| Field | Task 1 | Task 2 |
+| --- | --- | --- |
+| System | <system name> (<system ID>) | <system name> (<system ID>) |
+| Project | <project name> (<project ID>) | <project name> (<project ID>) |
+| Tactic | <tactic name> (<tactic ID>) | <tactic name> (<tactic ID>) |
+| Task | <task title> (<task ID>); <finished or blocked>; <PR URL and state, or N/A> | <task title> (<task ID>); <finished or blocked>; <PR URL and state, or N/A> |
+
+After the table, identify any remaining unresolved tasks or gates so the human can see what is left.
+End with a brief, short summary of what was completed and what remains; explicitly say when nothing
+remains.
 
 ## Batch mode
 
