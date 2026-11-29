@@ -271,6 +271,13 @@ decision and selected route in the task. A permission decision is a review gate,
   stop before interacting with the running app. Record the concrete blocker and required next step
   in Ecelyo; resume only when safe isolated verification is available.
 
+### Shared simulator and retry isolation
+
+- Before attributing an iOS UI-test failure to app code, check whether another Xcode or XCUITest process is using the same simulator and inspect result attachments for a different app or session. Treat a run as contaminated when another runner is active or its captures show another app; do not change product code from that evidence alone.
+- Never stop or signal another agent’s Xcode or simulator process. Wait for it to finish naturally, or use a separate available simulator matching the project’s configured device type and runtime. Record the selected simulator and keep the retry isolated from the shared destination.
+- After a rebase or source change, use a fresh task-specific `-derivedDataPath` and rebuild with `test` or `build-for-testing` before retesting. Use `test-without-building` only when its runner was built from the exact current source revision.
+- Inspect validation wrappers for signing side effects before invoking them. If the owner forbids Apple Distribution signing, do not invoke a helper that uses that identity or accesses its private keys. Run authorized no-sign checks when possible and record full-gate steps that remain unverified; a focused pass does not establish that the full gate passed.
+
 ### No execution that needs an unlocked Mac
 
 The owner does not want runs that depend on an unlocked, interactive Mac session. By default every
