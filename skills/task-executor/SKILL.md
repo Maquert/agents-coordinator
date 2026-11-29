@@ -271,6 +271,28 @@ decision and selected route in the task. A permission decision is a review gate,
   stop before interacting with the running app. Record the concrete blocker and required next step
   in Ecelyo; resume only when safe isolated verification is available.
 
+### No execution that needs an unlocked Mac
+
+The owner does not want runs that depend on an unlocked, interactive Mac session. By default every
+validation and delivery step must work while the screen is locked and nobody is at the machine.
+
+- Do not run anything that needs a live GUI session: macOS app-hosted tests (the test host is a GUI
+  app and hangs while the screen is locked), macOS UI tests and XCUITest automation mode, anything
+  that drives or screenshots the desktop, and anything that raises an authorization dialog.
+- Prefer lock-safe alternatives: iPhone 17 and iPad Pro 13-inch (M5) simulator unit, snapshot, and
+  UI tests; `build` or `build-for-testing` for macOS (compile-only); pure-logic unit tests; and
+  code review. State plainly which macOS runtime checks were not run.
+- Do not check the lock state in order to proceed opportunistically. Plan the work so it never
+  needs it, and never ask the owner to unlock the Mac as a routine step.
+- An exception is allowed only when the requirement is exceptional and no lock-safe alternative can
+  satisfy it (for example, a macOS-only baseline that an acceptance criterion requires). Before
+  running it, explain to the human why it is exceptional, what exactly will run, and what lock-safe
+  options were rejected; set the task to `in_review` and use the `? ` thread prefix until the human
+  agrees. Never treat an earlier approval as covering a later run.
+- If a task's acceptance criteria can only be met with an unlocked-Mac execution, do not run it
+  silently: record the gap in Ecelyo, finish everything else, and ask the human to either approve
+  the exception or accept the criterion without that check.
+
 ## Product version-change gate
 
 - Never change a product marketing or release version, including `MARKETING_VERSION`, `CFBundleShortVersionString`, semantic release metadata, or copied user-facing version references, without explicit written authorization from the product owner in the current task or conversation. The existence of an implementation task, or a request to build, release, fix, or prepare, is not authorization to change the product version.
