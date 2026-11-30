@@ -435,3 +435,20 @@ Use this pairing when executing an existing task and the app should reflect curr
 Read [`local-server-mcp.md`](file:///Users/mhjaso/Developer/Projects/ecelyo_app/specifications/v1/local-server-mcp.md)
 for the normative MCP endpoint, handshake, session header, and tools catalog. Read
 `references/endpoint-cheatsheet.md` only for Keychain helper details and the direct REST API fallback.
+
+## Appendix: Ecelyo task states
+
+Ecelyo task records use these canonical `state` values:
+
+| State | Meaning | Agent action |
+| --- | --- | --- |
+| `pending` | The task exists but has not been claimed or started. | Treat it as available only after checking scope, ownership, dependencies, and parent completion. |
+| `wip` | The task is claimed and the assigned agent is actively working on it. | Set the real conversation deeplink and `agentTechnology` in the same update; do not claim another agent's `wip` task. |
+| `in_review` | The agent is not blocked; it is waiting for human interaction such as a question, clarification, permission, approval, or review. | Use the `? ` thread prefix, state the exact decision needed, and wait for the human response. |
+| `blocked` | The agent has all information needed to proceed, but a concrete missing resource or external constraint prevents progress. This is not a human question or review request. | Record the blocker and evidence, identify the owner or required resource, and stop until the resource or constraint is resolved. |
+| `finished` | The task's implementation, validation, delivery, acceptance criteria, and required cleanup are complete. | Record the evidence and closeout; do not use `finished` for work that is merely awaiting review or blocked. |
+
+Use `in_review` when the human must decide or interact, even if the agent could continue after
+that decision. Use `blocked` only when the intended action is already clear and the agent cannot
+advance with the resources currently available. A missing permission that requires the human to
+choose or approve a scope is therefore `in_review`, not `blocked`.
