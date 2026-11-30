@@ -253,11 +253,20 @@ substitute an app-navigation URL or another made-up value.
 
 ## Execution
 
-### Permission escalation and rerouting
+### Permissions and worktree
 
-Before any action that needs new or higher permissions than the current task grants, stop and
-explain the request in the task thread before running or retrying the action. Use the `? ` prefix
-and `in_review` state while waiting. Keep the request short but explicit:
+- First classify whether the user asked to execute an Ecelyo task or explicitly asked for work without one. For an explicit no-task request (for example, a development-only build or local fix), do not query Satellite, require task identification, or create/update task state. Follow the repository's branch, worktree, validation, and delivery rules anyway. When an Ecelyo task is in scope, use its live record as the execution contract and synchronize state as required below.
+- Before task-scoped file inspection or edits, confirm the repository root, its `AGENTS.md` instructions, the current branch/worktree, and the paths the environment allows you to write. Honor repository-specific worktree locations and branch naming. Where the repository requires isolation, create or reuse a dedicated non-main worktree and verify its path and branch before proceeding; never work around that rule by editing the primary checkout.
+- Choose a worktree location that satisfies both repository instructions and the environment's writable-path rules. If the required location is outside writable paths, complete safe read-only discovery first, then request the narrow access needed for that exact path and operation. Do not silently substitute the primary worktree or relocate work into an unrelated directory. If the repository permits another location that is already writable, offer that as a narrower route.
+- Keep generated build data isolated to the task worktree where practical, using an explicit worktree-specific Derived Data/results path for Xcode. Do not delete or overwrite shared/global build data or another task's worktree artifacts.
+
+#### Permission escalation and rerouting
+
+Before any action that needs new or higher permissions than the user has granted, stop and
+explain the request before running or retrying the action. If an Ecelyo task exists, ask in its task
+thread, use the `? ` prefix, and set `in_review` while waiting. For an explicit no-task workflow,
+ask in the conversation and do not create task state just to record the permission gate. Keep the
+request short but explicit:
 
 ```text
 Permission: <exact capability, command, service, or path>
@@ -271,6 +280,12 @@ same task. Do not broaden an approval, retry after denial, or substitute a diffe
 action silently. If denied, offer the smallest viable alternatives—read-only inspection, a narrower
 path or command, a user-run step, another supported tool, or stopping the task—and record the
 decision and selected route in the task. A permission decision is a review gate, not a blocker.
+
+### Apple Distribution signing gate
+
+- Never use an Apple Distribution identity during task execution unless the current task explicitly asks for Apple Distribution signing. A general request to build, test, validate, or prepare a change is not enough.
+- Inspect wrappers for hidden signing steps before invoking them. If a required phase uses Apple Distribution and the task does not explicitly request it, skip that phase and report the exact validation gap; do not set an opt-in flag or invoke a lower-level signing command to bypass the gate.
+- When a task explicitly requires Apple Distribution, the separate private-key approval rules still apply immediately before the signing operation. Task-level scope is not itself approval to access a private key or trigger a Keychain/SecurityAgent prompt.
 
 ### UI and device verification
 
