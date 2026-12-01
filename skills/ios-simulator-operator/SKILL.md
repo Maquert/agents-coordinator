@@ -17,6 +17,7 @@ description: Create, reuse, and remove iOS and iPadOS Simulator devices from a p
 - Inspect available device instances and runtimes with `xcrun simctl list --json devices available` and `xcrun simctl list runtimes --json`. Confirm exact device type identifiers and runtime identifiers before creation.
 - For a project-specific destination check, use `xcodebuild -showdestinations` with that project's scheme. This is discovery, not evidence that builds or tests have passed.
 - Delete only the devices included in the user's or project instructions. A clear request to wipe all simulators authorizes deleting all simulator device instances across projects; it does not authorize removing installed runtimes or SDKs. For narrower cleanup, target exact obsolete UDIDs and preserve unrelated devices.
+- If adding a compatible simulator requires dropping or replacing an existing device, ask the user before deleting or replacing it. Identify the existing simulator by name, device type, runtime, UDID, and state, and explain the compatible profile that needs to be added. Do not assume a mismatched runtime makes a host-wide simulator disposable.
 - Before deleting a narrower set, inspect whether the target is booted and verify its name, device type, and runtime. Do not erase or reset a device as a substitute for deleting it.
 - After creation or deletion, re-list devices and compare the inventory with the required matrix. Report any unavailable model or runtime instead of substituting a different device silently.
 
