@@ -9,6 +9,23 @@ This is the canonical execution skill for one Ecelyo task per run. Ecelyo is the
 select, claim, update, and close work through the live server. Do not create local task records,
 lock files, or mirrored workflow state.
 
+## Ecelyo connection and transport
+
+Load `ecelyo-satellite` and `ecelyo-methodology` before reading, selecting, or changing task state.
+Follow the current project's `AGENTS.md` for the required transport and target system. When MCP is
+required, use Ecelyo MCP tools for every entity read and write; do not substitute direct REST routes.
+Resolve the intended system by exact ID with `list_systems` and pass that ID explicitly to
+system-scoped tools. Bonjour's service instance name and advertised `sys_id` describe the discovered
+service/announced system; they do not select the requested system.
+
+Some Satellite workers return HTTP `202 Accepted` for each MCP POST, with an outer
+`data.mutationID`/`data.statusURL` envelope. Treat it as a transport acknowledgement only: poll the
+status URL with the authenticated helper until terminal, then base64-decode `data.httpResponse` on
+`durable` and parse the inner HTTP/JSON-RPC response. Obtain the session ID from the inner
+`initialize` result and include it in `mcp-session-id` on every later MCP POST. Resolve every
+asynchronous envelope before deciding whether an MCP read or state update succeeded. The status
+GET retrieves the worker transport result; task records themselves remain accessed through MCP.
+
 Whenever communicating with the human during execution—including clarification, progress, review,
 blocker, or closeout messages—also load and use `task-manager-assistant`. Every such message must
 identify the task by title and ID plus its project and tactic names and IDs, include direct artifact
@@ -18,17 +35,17 @@ immediately, before reporting the blocker or requesting a decision.
 
 ## Readiness
 
-Before editing, verify `GET /` and read `GET /tasks/{id}`. Use the task's goal, non-goals, affected
-surfaces, constraints, dependencies, validation plan, and `acceptanceCriteria` as the execution
-contract. If criteria are missing, analyze the task and create a small set of agent-proposed criteria
-through Ecelyo, then tell the human what was added. If criteria or other details are materially
-ambiguous, ask a targeted question with a proposed default while continuing safe, reversible
-investigation; pause only when the ambiguity is a real scope, permission, or irreversible-action
-gate.
+Before editing, verify Satellite connectivity through `ecelyo-satellite` and read the task with MCP
+`get_task`. Use the task's goal, non-goals, affected surfaces, constraints, dependencies, validation
+plan, and `acceptanceCriteria` as the execution contract. If criteria are missing, analyze the task
+and create a small set of agent-proposed criteria through MCP `update_task`, then tell the human
+what was added. If criteria or other details are materially ambiguous, ask a targeted question with
+a proposed default while continuing safe, reversible investigation; pause only when the ambiguity
+is a real scope, permission, or irreversible-action gate.
 
 ## Parent-task prerequisite
 
-Before claiming or starting a task, inspect its `parentIds` and read each parent task from Ecelyo. A task with no parents is eligible under this gate. If it has parents, every parent must have state `finished` before the child may be claimed or work may begin. If any parent is unfinished, blocked, missing, or its state cannot be verified, do not claim or reassign the child, set it to `wip`, create its worktree, or begin implementation; choose another ready task or wait for the prerequisite to finish. Recheck this gate immediately before claiming so a stale task listing cannot bypass it.
+Before claiming or starting a task, inspect its `parentIds` and read each parent through MCP `get_task`. A task with no parents is eligible under this gate. If it has parents, every parent must have state `finished` before the child may be claimed or work may begin. If any parent is unfinished, blocked, missing, or its state cannot be verified, do not claim or reassign the child, set it to `wip`, create its worktree, or begin implementation; choose another ready task or wait for the prerequisite to finish. Recheck this gate immediately before claiming so a stale task listing cannot bypass it.
 
 Right before starting work, present:
 
@@ -49,9 +66,9 @@ conversation scheme and the actual identifier for this conversation, such as
 - Obtain the conversation identifier from the active agent platform before claiming the task. Do
   not invent IDs, use placeholders, guess a URL, reuse another conversation's link, or substitute
   an Ecelyo app-navigation URL, task URL, pull-request URL, or generic home page.
-- Set the real `deeplinkUrl` in the same Ecelyo `PATCH /tasks/{id}` request that moves the task to
+- Set the real `deeplinkUrl` in the same Ecelyo MCP `update_task` call that moves the task to
   `wip`, together with `agentTechnology`. Never set `wip` first and attach an unverified link later.
-- Immediately reread `GET /tasks/{id}` and verify that the persisted `deeplinkUrl` exactly matches
+- Immediately reread the task through MCP `get_task` and verify that the persisted `deeplinkUrl` exactly matches
   the current conversation's real URL. If it is missing, malformed, or points elsewhere, stop
   before editing or executing the task and report the synchronization problem.
 - If the active platform cannot provide or verify a real conversation URL, do not claim the task,
@@ -60,9 +77,10 @@ conversation scheme and the actual identifier for this conversation, such as
 
 ## Selection and ownership
 
-Use `GET /tasks/priority` when the user asks for the next task. Follow Ecelyo's priority order and
-completion-first tactic selection. A `wip` task belongs to another agent unless the user explicitly
-reassigns it. Keep one task in progress per agent.
+When the user asks for the next task, use MCP `list_tasks` scoped to the intended system and apply
+Ecelyo's priority order and completion-first tactic selection to the returned records. A `wip` task
+belongs to another agent unless the user explicitly reassigns it. Keep one task in progress per
+agent.
 
 ## Tactic and task-series prioritization
 
@@ -362,7 +380,7 @@ Do not infer a platform from changed files when the branch has no explicit platf
 
 Immediately after the pull request is opened and its canonical URL is available, register it on the
 same Ecelyo task before inspecting review comments, requesting human review, or doing other
-follow-up work. Use the live server's task update route with the task ID and this payload shape:
+follow-up work. Use the MCP `update_task` tool with the task ID and these fields:
 
 ```json
 {
@@ -371,13 +389,13 @@ follow-up work. Use the live server's task update route with the task ID and thi
 }
 ```
 
-Then read `GET /tasks/{id}` and verify that both pull-request fields were persisted. If registration
+Then read the task through MCP `get_task` and verify that both pull-request fields were persisted. If registration
 fails, do not continue as though the task were synchronized: retry the supported task update, and if
 the server still rejects or cannot persist the PR, record that exact synchronization blocker in the
 task description and use the appropriate task state.
 
 After merge, remove the dedicated worktree and associated branches when permitted, verify cleanup,
-then update Ecelyo with `PATCH /tasks/{id} {"state":"finished"}`. Before removing an Xcode
+then update Ecelyo with MCP `update_task` and `state: "finished"`. Before removing an Xcode
 worktree, apply the Xcode Derived Data cleanup rule below. If a genuine execution blocker prevents
 completion, update the task description with the blocker reason and set its state to `blocked`; do
 not claim completion. If only human inspection, approval, or a decision remains, set the state to
@@ -430,8 +448,8 @@ start timestamp, implementation end timestamp, elapsed implementation time, and 
 brief rationale, using the formats defined in `Timing and effort tracking`.
 
 When a tactic reaches its completed (`finished`) state, also include a clearly labeled tactic
-completion summary. Agents may mark a completed tactic as `finished` using
-`PATCH /tactics/{id} {"status":"finished"}` or use `accomplished` when the active workflow
+completion summary. Agents may mark a completed tactic as `finished` using MCP `update_tactic`
+with `status: "finished"` or use `accomplished` when the active workflow
 explicitly requires that completed state and all tasks are resolved. Agents are explicitly forbidden
 from archiving, closing, deleting, or otherwise hiding tactics. Accomplishing a tactic and archiving
 it are distinct operations; archival remains a human-owned lifecycle action. A finished current-week

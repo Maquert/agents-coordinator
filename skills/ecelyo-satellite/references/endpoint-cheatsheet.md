@@ -36,6 +36,23 @@ The helper passes the header through stdin and reads a fresh token for each requ
 verbose or trace flags and redirect following. For JSON bodies, pass literal data as shown below
 or use `--data-binary @file` so stdin remains available for the header.
 
+## Asynchronous Satellite worker responses
+
+The Bonjour-discovered worker may accept every POST asynchronously. A `POST /mcp` response such as
+`HTTP 202` with `data.state: "accepted"`, `data.mutationID`, and `data.statusURL` is only an
+acknowledgement. It is not the MCP result. Poll the returned `statusURL` with the authenticated
+`satellite_request` helper until the state is terminal. On `durable`, `data.httpResponse` is
+base64-encoded raw inner HTTP response data. Decode it in memory, separate the HTTP headers from
+the body, and parse the body as the actual JSON-RPC response. Keep using the session ID from the
+inner `initialize` result in `mcp-session-id` on every later MCP POST, and resolve each POST's
+worker envelope before inspecting its result. The `GET /mutations/<id>` request retrieves the
+transport result only; use MCP tools for Ecelyo entity reads and writes.
+
+The Bonjour service instance name is a service/host label, not necessarily an Ecelyo system name.
+Its TXT `sys_id` identifies the announced system, which may differ from the requested target. Use
+MCP `list_systems` and match the requested system by exact ID; treat the returned system name as
+authoritative, and always pass the requested ID explicitly to system-scoped MCP tools.
+
 For a verified same-Mac IPv6 listener, use the bracketed base URL. This read-only check discards
 the response body and reports the status:
 
