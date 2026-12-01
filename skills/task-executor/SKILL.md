@@ -26,6 +26,16 @@ status URL with the authenticated helper until terminal, then base64-decode `dat
 asynchronous envelope before deciding whether an MCP read or state update succeeded. The status
 GET retrieves the worker transport result; task records themselves remain accessed through MCP.
 
+When running in a sandbox, contact Ecelyo Satellite through the approved host-context or equivalent
+authorized route outside the restricted sandbox by default. This applies to Bonjour discovery, the
+initial health check, MCP handshake, task reads, and every task-state update. Do not first probe the
+local Satellite from the restricted sandbox, infer that Satellite is offline from a sandbox network
+failure, or switch to a cached IP, browser, second shell, or UI workaround. Follow
+`ecelyo-satellite`'s runtime preflight to verify that the selected route can reach the Mac running
+Satellite; an arbitrary elevated or cloud runtime is not sufficient. If the authorized host route
+cannot be verified or is denied, stop and report the runtime or permission gate before claiming,
+editing, or updating the task.
+
 Whenever communicating with the human during execution—including clarification, progress, review,
 blocker, or closeout messages—also load and use `task-manager-assistant`. Every such message must
 identify the task by title and ID plus its project and tactic names and IDs, include direct artifact
