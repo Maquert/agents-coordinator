@@ -26,8 +26,9 @@ status URL with the authenticated helper until terminal, then base64-decode `dat
 asynchronous envelope before deciding whether an MCP read or state update succeeded. The status
 GET retrieves the worker transport result; task records themselves remain accessed through MCP.
 
-When running in a sandbox, contact Ecelyo Satellite through the approved host-context or equivalent
-authorized route outside the restricted sandbox by default. This applies to Bonjour discovery, the
+**Sandbox warning:** A sandboxed agent must not try to reach the Ecelyo Satellite/local server from
+inside the restricted sandbox. Before any Ecelyo request, run it through the approved host context or
+another explicitly authorized route outside the sandbox. This applies to Bonjour discovery, the
 initial health check, MCP handshake, task reads, and every task-state update. Do not first probe the
 local Satellite from the restricted sandbox, infer that Satellite is offline from a sandbox network
 failure, or switch to a cached IP, browser, second shell, or UI workaround. Follow
