@@ -53,6 +53,11 @@ Execution should emerge from the workflow rather than repeated decisions during 
 11. Every Ecelyo task must have an explicit `agentRole`; do not leave task ownership semantics implicit.
 12. Archived projects and `accomplished` tactics must never receive new tasks. A tactic with derived status `finished` is not closed: it remains eligible for new work when the task fits its persisted goal, and the new pending task may make the tactic `ready` again. Before creating or reassigning a task, verify that the project is not archived and the tactic is neither archived nor accomplished. Never silently restore an accomplished tactic.
 13. Right before beginning execution, worktree creation, or coding for any task, the agent MUST explicitly present a Markdown table identifying the task (ID, Name/Title, Project Name/ID, Tactic Name/ID) to the user.
+14. When a task adds a product capability, introduces a new feature, changes layout, or changes
+    product functionality, Product Design must update the existing specification or add a new
+    specification for that task. The agent creating the task must add a dedicated, testable
+    acceptance criterion requiring that specification update or addition before the task is
+    considered complete.
 
 ## Complete Tactic Creation
 
@@ -126,6 +131,16 @@ Before a task is created or assigned, state how it contributes to the tactic's p
 coherent end task. A task that serves a different goal must be assigned to another eligible tactic,
 or a new tactic must be created when no suitable active tactic exists. Do not rely on proximity,
 convenience, or a shared project as evidence of alignment.
+
+### Product Design Specification Gate
+
+For any task whose scope includes a product addition, new feature, layout change, or functionality
+change, the Product Designer must update the current product specification or create the missing
+specification for the task. The specification must describe the intended behavior and design details
+that the implementation and QA agents need; it is part of the task deliverable, not optional
+documentation. The agent that creates the task must add a dedicated acceptance criterion stating
+that the specification was updated or added and is available to the implementation and QA agents.
+If the task has no product-design impact, this gate does not apply.
 
 ### Closed Project And Tactic Guard
 

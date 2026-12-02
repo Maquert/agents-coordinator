@@ -147,6 +147,21 @@ For any task with `agentRole: Product Manager` or `agentRole: Product Designer`:
 - Add a dedicated acceptance criterion with the same check: `Any ambiguity or doubt is raised to the human before proceeding and the answer is recorded in Ecelyo; if no human clarification is needed, mark this criterion completed.`
 - Create that criterion with `isCompleted: true` when intake finds no ambiguity requiring human input. Otherwise create it with `isCompleted: false`, identify the open question in the task, and do not treat the task as ready for execution until the human answer is recorded.
 
+### Product design specification gate
+
+For any task that adds a product capability, introduces a new feature, changes layout, or changes
+product functionality:
+
+- Ensure the task plan includes Product Design work to update the existing product specification or
+  create a new specification for the current task before implementation is considered complete.
+- In the task's `## Technical details`, identify the specification to update or the new
+  specification to create, its expected contents, and how implementation and QA will consume it.
+- Add a dedicated acceptance criterion through Ecelyo with this meaning: `The current product
+  specification is updated or a new specification is added for this task, covering the intended
+  behavior and design details needed by implementation and QA.`
+- Mark that criterion incomplete until the Product Designer's specification change is available.
+  If the task has no product-design impact, do not add this criterion.
+
 ### Reopen or restore a matching tactic
 
 During tactic resolution, search completed and archived tactics as well as active tactics. Reuse a
