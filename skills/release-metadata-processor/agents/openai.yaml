@@ -1,0 +1,4 @@
+interface:
+  display_name: "Release Metadata Processor"
+  short_description: "Structure and validate versioned release metadata"
+  default_prompt: "Review or prepare a project release-metadata package using its platform, text, product-page, screenshot, and manifest structure."
