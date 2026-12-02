@@ -4,6 +4,11 @@
 - The source of truth is under `~/.agents`.
 - Commands, skills, worktrees, and any other agent resources must be checked under `~/.agents` first unless stated otherwise.
 
+## Shared Command Naming
+- Name reusable command files in `~/.agents/commands/` as lowercase kebab-case Markdown files beginning with `to-`, using the pattern `to-<action>[-<target>].md`.
+  Examples: `to-analyse-and-wait.md` and `to-clean-up.md`.
+- When renaming a command, update references to its old filename.
+
 ## Project Scope
 - This shared agent workflow is scoped to the Ecelyo App project at `/Users/mhjaso/Developer/Projects/ecelyo_app`. Work on Ecelyo App only; do not select or execute work for Turnia/Turnera or another product repository based on an open workspace, remembered context, task queue, or automation.
 - For Ecelyo-scoped automations, verify that the active Ecelyo system is Ecelyo App before selecting a tactic or task. If Satellite reports a different product system (including Turnera), skip the run and report that no eligible Ecelyo App work was found. Do not claim its tasks, create its worktrees, or inspect or modify its repository.

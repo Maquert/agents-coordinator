@@ -22,6 +22,13 @@ and completion belong in Ecelyo through its live server.
    versioned `specifications/` paths.
 5. Validate the resulting structure and perform a focused content check.
 
+## Shared command naming
+
+When maintaining reusable command prompts under `~/.agents/commands/`, use lowercase kebab-case
+Markdown filenames beginning with `to-`, in the form `to-<action>[-<target>].md`. Keep the action
+clear and concise (for example, `to-analyse-and-wait.md` or `to-clean-up.md`). When renaming a
+command, search for and update references to the old filename.
+
 ## Initialize a project
 
 When the user requests project initialization, create only missing pieces:
