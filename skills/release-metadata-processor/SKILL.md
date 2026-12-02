@@ -26,6 +26,7 @@ Read [references/structure.md](references/structure.md) for the canonical Ecelyo
 - The version directory is split into independent `iOS/` and `macOS/` platform packages. Never combine their notes, localized copy, product-page documents, screenshots, or manifests.
 - Each platform owns its public notes, localized store fields, English TestFlight copy, product-page material, screenshots, and upload manifest.
 - A preliminary or build-only version may be incomplete. Do not scaffold product-page or screenshot assets merely because a future marketing version exists; complete the package when release preparation actually begins.
+- The root holds the index `README.md` and, optionally, `app/` for version-independent app-level documents (see [references/structure.md](references/structure.md) "Details kept outside versions"). Everything release-specific goes under `versions/<version>/<platform>/`; start a new version by copying the latest complete package.
 - Keep product-page files under the matching platform/version. Do not recreate legacy root-level `release-metadata/product-page/` or shared version-root screenshot directories.
 
 ## Process a release section

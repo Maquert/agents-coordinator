@@ -53,6 +53,24 @@ release-metadata/
 
 The `<locale>/` entries are dynamic. `en-US` is always required; replace `<locale>` with every additional language/locale supported by the project and its App Store listing. The current Ecelyo package happens to include `en-US` and `es-ES`, but those are examples of the current data, not a universal language set. The `*.md` entries are named documents, not a requirement to create empty placeholders. Add only fields and evidence required by the current release and store surface.
 
+## Details kept outside versions
+
+Everything that changes with a release lives under `versions/<version>/<platform>/`. A few details do not, and the project's `release-metadata/README.md` says which:
+
+- `release-metadata/README.md` — the index: layout, locale coverage and gates, ownership, validation commands. Keep it at the root; it is not part of any version.
+- `release-metadata/app/` (optional) — version-independent, app-level material that is not re-authored per release: for example app compliance and legal metadata, App Review information and release settings, tone/claim reviews, and the TestFlight *Beta App Description* (`app/<locale>/beta-app-description.md`; it is app-level, not per build). Cartenario uses this directory. Ecelyo keeps its shared compliance documents in `iOS/product-page/` instead; follow whichever the project README documents and do not duplicate a document in both places.
+- Files that tools require elsewhere stay where the tool expects them, for example Xcode Cloud's repository-root `TestFlight/WhatToTest.<locale>.txt` when the Xcode project references it. Validate that such a file matches its versioned source instead of moving it.
+
+Never put version-specific notes, locale fields, or screenshots in these outside locations, and never recreate legacy root folders (`release-metadata/<locale>/`, `release-metadata/product-page/`, `release-metadata/screenshots/`). A validator should fail if they reappear.
+
+## Preparing a new version
+
+Copy the latest complete package to `versions/<new-version>/`, then edit it; do not rewrite older packages. Scripts should resolve the package from the project's marketing-version source of truth (Cartenario: `scripts/appstore/release_paths.py` reading `MARKETING_VERSION`) rather than hard-coding a version directory.
+
+## Project-specific variations
+
+The tree above is Ecelyo's. A project may legitimately vary it as long as its README documents the variation and validators enforce it. Cartenario, for example, keeps screenshots as `screenshots/<device>/<locale>/` with only composed images committed (raw captures stay in ignored build output), has no `upload-manifest.json` until an upload script exists, and has a macOS package with only What's New notes until the Mac listing is prepared. Record such gaps as explicit pending work, not as empty placeholders.
+
 ## Ownership map
 
 | Destination | Audience or role | Platform scope |
@@ -62,7 +80,8 @@ The `<locale>/` entries are dynamic. `en-US` is always required; replace `<local
 | `<locale>/app-description.md` | Store product description | One file per supported platform locale |
 | `<locale>/promotional-text.md` | Store promotional text | One file per supported platform locale |
 | `<locale>/keywords.md` | Store keyword field | One file per supported platform locale |
-| `TestFlight/WhatToTest.en-US.txt` | English tester guidance for the native TestFlight launch screen | One file per platform |
+| `TestFlight/WhatToTest.en-US.txt` | English tester guidance for the native TestFlight launch screen | One file per platform (or the repository-root copy a tool requires, kept identical) |
+| `release-metadata/app/` | Version-independent app-level documents (compliance, review settings, beta app description) | Shared by both platforms |
 | `product-page/` | Store listing creative, evidence, and supporting documents | One directory per platform |
 | `screenshots/*/raw/` | Captured source screenshots | One device class per directory |
 | `screenshots/*/marketing/` | Composed promotional screenshots | Mirrors the matching raw tree |
