@@ -44,17 +44,19 @@ updates only `MARKETING_VERSION`. If the request is build-only, keep the current
 and do not rewrite release notes unless explicitly requested.
 
 Before any version metadata change, re-upload, or repeated build activity, check whether the exact
-semantic-version tag already exists. If it exists, stop and ask the human to confirm the repeat;
-never move or reuse an immutable version tag silently. Every change to `MARKETING_VERSION` must be
-paired with the exact annotated semantic-version tag, and the tag must point to the commit that
-introduced that version. For a dedicated, owner-authorized version-bump PR, create and push that
+semantic-version tag already exists. On a Beta `release-candidate`, an explicitly requested repeat
+release at the same `MARKETING_VERSION` must replace the existing semantic-version tag after the
+exact candidate passes its hosted/manual gate. Recreate the annotated tag on that validated commit
+and update the remote tag with `--force-with-lease` against the freshly observed tag object; do not
+ask for routine repeat confirmation. Do not retag before the gate or from another branch/lane. For
+other lanes, preserve existing semantic-version tags unless the repository release instructions
+define an equivalent exception. Every marketing-version change must have its exact annotated
+version tag on the commit that introduced it. For a dedicated version-bump PR, create and push that
 tag on the PR head immediately before merging, then use the repository's allowed merge method.
 Prefer a non-squashing merge that preserves the tagged commit; if repository policy permits only
-squash, the already-pushed tag remains the immutable tag for the exact version-bump commit and the
-merged tree must be verified to contain the same version. Do not merge a version-bump PR while its
-version tag is missing. A normal
-release-candidate still follows the hosted/manual gate before tagging; this explicit version-bump
-sequence is the only exception and does not grant Apple-hosted access.
+squash, the already-pushed tag remains attached to the exact version-bump commit and the merged tree
+must be verified to contain the same version. Do not merge a version-bump PR while its version tag
+is missing. Tag changes do not grant Apple-hosted access.
 
 The version decision and selected lane must be visible in the handoff table. A build-only request
 must explicitly show `Marketing version: unchanged (<current version>)`.
@@ -164,9 +166,9 @@ Apply this protocol whenever the selected Alpha or Beta lane is using Xcode Clou
 ## Release Contract
 
 - Default the target platform to macOS. Honor an explicitly requested Apple platform.
-- Use semantic versioning. The normal release is a patch bump. Use a minor bump when any database/model field changes, or when the developer explicitly requests a feature/minor release. Never choose a major bump unless the developer explicitly requests it. Keep a `0.x` app on `0.x` unless a major release is explicitly requested. Refuse to reuse or move an existing immutable version tag.
+- Use semantic versioning. The normal release is a patch bump. Use a minor bump when any database/model field changes, or when the developer explicitly requests a feature/minor release. Never choose a major bump unless the developer explicitly requests it. Keep a `0.x` app on `0.x` unless a major release is explicitly requested. Preserve existing version tags except for the same-version Beta retag on `release-candidate` described above.
 - Before selecting the app release version, load `icloud-persistence` when available and run its iCloud impact preflight. Compare the candidate with the latest immutable `icloud/vMAJOR.MINOR.PATCH` tag, or report `no iCloud baseline tag` when none exists. Include the affected commits, exact build, candidate commit, impact level, and whether CloudKit Console deployment is required. A build number never replaces a commit or schema baseline.
-- Before any release work, require `release-candidate` to be recreated directly from the latest `origin/main`; it must be up-to-date with `origin/main`, never based on a rebase of an older candidate. Verify the two refs match before adding release changes.
+- Before any release work, require local `release-candidate` to start directly from the latest `origin/main`; it must be up-to-date with `origin/main`, never based on an older candidate. For an authorized Beta release request, the request itself authorizes replacing a stale or divergent `origin/release-candidate`: fetch immediately before the update, record its old SHA, and push the refreshed candidate with `--force-with-lease=refs/heads/release-candidate:<observed-sha>`. Do not stop after preparing or committing locally; publish the branch after all pre-push release gates pass, then verify the remote ref equals the intended candidate. If the remote SHA changes or an open PR uses `release-candidate` as its head, stop and inspect before replacing it.
 - Follow the repository's build-number convention. In the absence of one, increment the highest numeric build number among the released app targets by one. When the repository commits a fake sentinel and generates timestamp-based build numbers during compilation, preserve the sentinel, never commit a generated build number, and validate the embedded artifact value instead. If a Unix epoch-minute value exceeds Apple's `CFBundleVersion` component limits, preserve the exact minute in an ordered 4.2.2-digit encoding such as `NNNN.NN.NN` rather than embedding an invalid oversized integer.
 - Create or replace `RELEASE_NOTES.md` at the project root with App Store-facing notes for every
   version change; a version bump without refreshed `RELEASE_NOTES.md` is incomplete. Read the
@@ -237,7 +239,7 @@ build handoff and collect the commits needed for the per-build timestamp tag.
 2. Require a clean understanding of existing changes. Preserve unrelated user work and stop if it cannot be separated safely.
 3. Verify GitHub CLI authentication, the `origin` repository, the default branch, and the Xcode workspace or project and shared scheme.
 4. Fetch `origin` and tags.
-5. Inspect the remote history for `release-candidate`. If a pull request currently uses it as the head branch, do not merge that pull request; close it before continuing so repository automation cannot delete the persistent branch.
+5. Inspect the remote history for `release-candidate`. If an open pull request uses it as the head branch, inspect whether it is the current release-only PR and can be updated for this candidate. Never close or merge such a PR automatically; stop if replacing the branch would disrupt unrelated or unresolved review work.
 6. Create the persistent sibling release worktree only when it does not already exist, then reuse it for every release. In that worktree, recreate local `release-candidate` from the updated `origin` default branch. If `release-candidate` is checked out in an obsolete release worktree, require it to be clean, remove that worktree, and attach the branch at the persistent path without losing its commit. Reusing this one worktree and branch is intentional; replace the remote branch later with `--force-with-lease`, never an unchecked force push.
 7. Use the release-note comparison range and version captured in Phase 0. The moved `release_notes` tag now marks the committed note baseline; do not treat it as an empty release and do not discard the pre-generated notes.
 8. Read only candidate-specific commits and changed files needed to identify additions after the Phase 0 note commit. Exclude technical-only maintenance from any note additions unless the developer requests it.
@@ -343,15 +345,16 @@ do not create a `release-candidate` branch or Beta PR for an Alpha build.
    - Follow the Xcode Cloud Handoff protocol for the permitted status lookup, handoff report, exact-SHA success gate, and non-blocking behavior.
    - If a hosted failure is reported or observed, fix it on the same candidate branch and push follow-up commits normally; the new head requires its own successful run before tagging or integration. Use `--force-with-lease` only after an intentional history rewrite or branch recreation.
 6. For a normal release candidate, after the final required local or hosted gate passes, verify
-   that the current branch is `release-candidate` under the Tag branch guard, then create an
-   annotated tag named exactly `<version>` on the validated candidate head. For a dedicated,
-   owner-authorized version-bump PR, verify the PR contains the version change and refreshed
-   `RELEASE_NOTES.md` only, create the annotated tag named exactly `<version>` on the exact PR head
-   immediately before merge, and use the repository's allowed merge method. Refuse to move an
-   existing semantic-version tag.
+   that the current branch is `release-candidate` under the Tag branch guard. If the validated
+   candidate keeps the same marketing version and its semantic-version tag already exists, recreate
+   that annotated tag on the exact validated candidate head, then update the remote tag with
+   `--force-with-lease` against the freshly observed tag object. This same-version Beta retag is
+   expected and needs no separate confirmation. For a new marketing version, create a new annotated
+   tag and leave earlier version tags unchanged. For a dedicated version-bump PR, keep its special
+   tag-on-PR-head-before-merge sequence and use the repository's allowed merge method.
 7. Create an annotated per-build tag named `<marketing-version>-<UTC timestamp>` on every validated build, including build-only requests. Refuse to reuse an existing immutable tag.
 8. Maintain exactly one movable `release_notes` tag for versioned releases by deleting its local reference when present and recreating it on the same validated commit.
-9. Push the immutable semantic-version tag (versioned releases only), the immutable per-build tag, and the intentionally movable `release_notes` tag when applicable. Never force-update an immutable tag.
+9. Push the semantic-version tag (new or same-version replacement), immutable per-build tag, and intentionally movable `release_notes` tag when applicable. Only the same-version Beta semantic tag uses the lease-protected replacement; never replace per-build tags.
 10. After the required gates and tags succeed, merge the release-only pull request into `main`.
    This merge is mandatory whenever the candidate contains refreshed release notes, regardless of
    whether the marketing version changed:
