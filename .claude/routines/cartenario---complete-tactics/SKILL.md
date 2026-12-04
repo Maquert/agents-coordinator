@@ -11,6 +11,12 @@ Read /Users/mhjaso/.agents/commands/to-execute-next-open-tactic.md and follow it
 - Ignore selection rule 6's exclusion of project ID ECAF491A-328C-4C52-ABE0-92CC5D5EAF87 and the `systemversion` filter if Cartenario has no systemversion (fall back to priority ordering); keep every other hard exclusion (archived/accomplished, projects whose name contains `Release` or `Icebox`, unfinished parents, another agent's active task, empty objective, Maintenance limit of 3 tasks).
 - Use `agentTechnology: "Claude"` and the live Claude thread deeplink in the claim PATCH. Label every PR you create or update `Claude`.
 
+## Prefer tactics that do not need human review
+- This routine runs unattended, so avoid tactics that will stall on a human. Before selecting among eligible tactics (after the `wip` preference), read the next executable pending task of each candidate with `GET /tasks/{id}` and note its `needsHumanReview` value and whether it is a design/approval task (for example a Product Designer task whose acceptance criteria require human approval of renders).
+- Prefer the highest-priority eligible tactic whose next executable task has `needsHumanReview: false`. Only select a tactic whose next executable task requires human review when no eligible tactic has a review-free executable task, or when that tactic is already `wip` and its current task is review-free.
+- Within the selected tactic, run review-free tasks first and leave review-gated tasks for last (the chain order still wins). Never merge or finish a task whose `needsHumanReview` is true; open a non-draft PR and set it `in_review` as before.
+- Do not change a tactic's priority or the task's `needsHumanReview` field to influence this ordering.
+
 ## Project rules to follow (from the repo's AGENTS.md — read it and README.md first)
 - Never switch the primary checkout (~/Developer/Projects/Cartenario); it stays on `main`. Work only in a dedicated worktree with a focused branch under ~/.agents/worktrees/cartenario/. Fetch origin first. Remove the worktree and its branch after merge.
 - Treat specifications/v1/technical-specification.md and specifications/v1/design/interface-contract.md as the source of truth. Do not implement TBD or unresolved decisions; if a task depends on one, set it `blocked` with the exact gate.
