@@ -16,6 +16,25 @@ the server supplies one.
 Ecelyo is the only task store. Read and write projects, tactics, tasks, and acceptance criteria
 through the live Ecelyo Satellite. Do not create a parallel local task record or repository mirror.
 
+## Important message markers
+
+Make important human-facing intake messages immediately scannable by placing a concise emoji marker
+at the start of the message. Keep the marker separate from the task title and do not use it as a
+replacement for Ecelyo task states or thread prefixes:
+
+- Start with `⚠️❓` when no Ecelyo task has been registered yet and human confirmation is required
+  before choosing the destination, target version, scope, or another intake decision. State plainly
+  that the task is not registered and what confirmation is needed. Example: `⚠️❓ Task not
+  registered — waiting for human confirmation of the target version.`
+- Start with `⚠️` for an important intake warning, missing required capability, or genuine blocker.
+- Start with `✅` when intake has been completed and the task record, acceptance criteria, and
+  applicable attachments have been persisted and verified.
+- Use `ℹ️` for important context that does not require a decision or action.
+
+Do not claim that a task exists, is ready, or has been registered while using `⚠️❓` to wait for
+confirmation. Once the task is registered, use its actual Ecelyo state and the required thread
+prefix for any later review or question.
+
 ## New task prompt
 
 When the first non-whitespace text is `New task:` (case-insensitive):
