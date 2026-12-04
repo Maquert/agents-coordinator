@@ -16,6 +16,18 @@ the server supplies one.
 Ecelyo is the only task store. Read and write projects, tactics, tasks, and acceptance criteria
 through the live Ecelyo Satellite. Do not create a parallel local task record or repository mirror.
 
+## Ecelyo Satellite access
+
+Never use a restricted sandbox to talk to Ecelyo Satellite. When the agent is sandboxed, every
+Ecelyo operation must run through the approved host context or another explicitly authorized route
+outside the sandbox, including Bonjour discovery, the initial `GET /` health check, MCP handshake and
+calls, REST fallback calls, task reads, and task or acceptance-criteria mutations. Do not try the
+request inside the sandbox first, interpret a sandbox network failure as evidence that Satellite is
+offline, or use a cached IP, browser, second shell, or UI as a workaround. Follow `ecelyo-satellite`
+runtime preflight to verify that the selected route reaches the Mac running Satellite. If the
+authorized outside-sandbox route cannot be verified or is denied, stop intake and report the runtime
+or permission gate; do not create local task records or continue with incomplete synchronization.
+
 ## Important message markers
 
 Make important human-facing intake messages immediately scannable by placing a concise emoji marker
