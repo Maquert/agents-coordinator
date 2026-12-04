@@ -21,7 +21,8 @@ service/announced system; they do not select the requested system.
 Prefer a registered generic MCP client configured for Ecelyo's Streamable HTTP endpoint at
 `$SATELLITE_BASE_URL/mcp`. JSON-RPC requests return their response directly, `initialize` returns
 the session in `Mcp-Session-Id`, and notifications return HTTP `202` with no body. Send the session
-ID and negotiated protocol version on subsequent requests, then delete the session when finished.
+ID and negotiated protocol version on subsequent requests, then delete the session with
+`DELETE /mcp` (HTTP `204`) when finished.
 Use the authenticated `satellite_request` helper only when the runtime has no compatible MCP
 client. Asynchronous `202` mutation envelopes and `/mutations/<id>` polling apply only to REST
 mutation routes, not MCP requests.

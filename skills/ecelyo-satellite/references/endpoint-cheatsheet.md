@@ -40,8 +40,9 @@ or use `--data-binary @file` so stdin remains available for the header.
 
 `POST /mcp` and `DELETE /mcp` use Streamable HTTP synchronously. JSON-RPC requests return their
 JSON-RPC response directly; `initialize` returns the session in the `Mcp-Session-Id` header.
-Notifications such as `notifications/initialized` receive HTTP `202` with no body. A slow MCP
-call returns HTTP `504` with JSON-RPC error `-32001`; retry it with the same JSON-RPC `id`.
+JSON-RPC notifications and client responses receive HTTP `202` with no body. `DELETE /mcp` ends
+the session with HTTP `204`. A slow MCP call returns HTTP `504` with JSON-RPC error `-32001`;
+retry it with the same JSON-RPC `id`.
 
 REST mutations (`POST`/`PATCH`/`DELETE` on non-MCP routes) remain asynchronous: HTTP `202` with
 `data.state: "accepted"`, `data.mutationID`, and `data.statusURL`. Poll the `statusURL` using the

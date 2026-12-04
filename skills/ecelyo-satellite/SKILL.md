@@ -160,11 +160,12 @@ First contact has distinct checkpoints:
    HTTP natively: a JSON-RPC request receives its MCP response directly, and `initialize` returns
    the session in `Mcp-Session-Id`. Keep that session ID only for this workflow.
 4. Send `notifications/initialized`, then `tools/list`, including the session ID and negotiated
-   `MCP-Protocol-Version` on each post-initialize request. Notifications receive HTTP `202` with
-   an empty body; requests receive their JSON-RPC response directly. Confirm `tools/list` contains
-   the advertised tool catalog.
+   `MCP-Protocol-Version` on each post-initialize request. JSON-RPC notifications and client
+   responses receive HTTP `202` with an empty body; requests receive their JSON-RPC response
+   directly. Confirm `tools/list` contains the advertised tool catalog.
 5. For an end-to-end read-only smoke check, call `tools/call` with `list_systems` and inspect the
-   direct JSON-RPC response. End the session with `DELETE /mcp` when finished.
+   direct JSON-RPC response. End the session with `DELETE /mcp`; it returns `204` when the session
+   is ended.
 
 Example protocol messages, sent through the authenticated helper to the verified endpoint. For
 each call, retain the JSON response needed for the next step; never print or capture the Bearer
@@ -225,9 +226,10 @@ that the MCP adapter is unavailable; check the app contract and exercise `POST /
 ## Satellite response model
 
 `POST /mcp` and `DELETE /mcp` use Streamable HTTP synchronously. A JSON-RPC request's HTTP
-response carries its JSON-RPC result directly; `initialize` supplies `Mcp-Session-Id`. A
-notification receives HTTP `202` with no body. A slow MCP call returns HTTP `504` with JSON-RPC
-error `-32001`; retry it with the same JSON-RPC `id`.
+response carries its JSON-RPC result directly; `initialize` supplies `Mcp-Session-Id`. A JSON-RPC
+notification or client response receives HTTP `202` with no body. `DELETE /mcp` ends the session
+with HTTP `204`. A slow MCP call returns HTTP `504` with JSON-RPC error `-32001`; retry it with
+the same JSON-RPC `id`.
 
 REST mutations (`POST`/`PATCH`/`DELETE` on non-MCP routes) still use the asynchronous worker
 envelope: HTTP `202` with `data.mutationID` and `data.statusURL`. Poll that status URL until
@@ -331,8 +333,9 @@ the result **not yet tested from the host context**.
 3. Use the Keychain-backed `satellite_request` helper for authenticated MCP traffic to
    `POST $SATELLITE_BASE_URL/mcp`.
 4. Complete `initialize`, `notifications/initialized`, and `tools/list`, preserving the returned
-   `mcp-session-id` for that workflow. MCP JSON-RPC requests return direct responses; only
-   notifications return an empty HTTP `202`. Do not poll `/mutations` for MCP responses.
+   `mcp-session-id` for that workflow. MCP JSON-RPC requests return direct responses; notifications
+   and client responses return an empty HTTP `202`; `DELETE /mcp` returns `204`. Do not poll
+   `/mutations` for MCP responses.
 5. For task selection, call MCP `list_systems` to identify the intended system, then use
    `list_projects`, `list_tactics`, and `list_tasks` with the exact `systemId`. Call
    `list_tasks` with the system filter and use Ecelyo's priority order when selecting work.
