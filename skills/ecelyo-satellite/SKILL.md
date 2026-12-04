@@ -141,12 +141,12 @@ It defines the current Satellite MCP endpoint as `POST $SATELLITE_BASE_URL/mcp`,
 guessing the newest generic MCP wire version or inventing an endpoint. The adapter is on the same
 HTTP server as the REST API, but it is a separate protocol surface.
 
-Use a registered MCP client only if it supports Ecelyo's documented `POST /mcp` HTTP and
-session contract. Do not assume that a generic MCP client's newest transport/version is compatible
-with this app-specific adapter. If no compatible client is registered in the agent runtime, the
-skill's `satellite_request` helper can carry the documented MCP JSON-RPC POSTs over HTTP while
-keeping the Keychain token out of command arguments and output. Do not describe a direct REST
-request as an MCP call.
+Prefer the agent runtime's registered generic MCP client configured for Streamable HTTP at
+`$SATELLITE_BASE_URL/mcp`. Use the protocol version and session lifecycle documented by Ecelyo;
+do not assume a generic client's defaults match them. If no registered client can connect to this
+HTTP endpoint, use the skill's `satellite_request` helper to send the documented MCP JSON-RPC
+requests while keeping the Keychain token out of command arguments and output. Do not set up a
+stdio bridge or describe a direct REST request as an MCP call.
 
 First contact has distinct checkpoints:
 
@@ -155,18 +155,16 @@ First contact has distinct checkpoints:
    current address, it may be checked for this workflow only; never persist it as a cache.
 2. Send unauthenticated `GET $SATELLITE_BASE_URL/`. A successful response verifies base HTTP
    reachability only; it does not verify MCP or authentication.
-3. After verifying the intended host, use the authenticated request helper for the normative
-   `POST /mcp` `initialize` request. Some Bonjour-discovered Satellite workers wrap every POST in
-   an asynchronous mutation envelope: HTTP `202 Accepted` with `data.mutationID` and
-   `data.statusURL` is only an acknowledgement. Poll that status URL until terminal, then decode
-   `data.httpResponse` from base64 on `durable`; its inner body is the actual JSON-RPC response.
-   Extract the MCP session ID from that inner `initialize` response.
-4. Send `notifications/initialized`, then `tools/list`, including the returned `mcp-session-id`
-   header on every post-initialize request. For each POST, resolve the worker envelope as above
-   before interpreting the inner MCP response. Confirm that `tools/list` contains the advertised
-   tool catalog.
-5. For an end-to-end read-only smoke check, call `tools/call` with the `list_systems` tool and
-   resolve any worker envelope before checking the MCP result.
+3. After verifying the intended host, initialize through the registered MCP client or send the
+   normative `POST /mcp` request with the authenticated helper. Satellite implements Streamable
+   HTTP natively: a JSON-RPC request receives its MCP response directly, and `initialize` returns
+   the session in `Mcp-Session-Id`. Keep that session ID only for this workflow.
+4. Send `notifications/initialized`, then `tools/list`, including the session ID and negotiated
+   `MCP-Protocol-Version` on each post-initialize request. Notifications receive HTTP `202` with
+   an empty body; requests receive their JSON-RPC response directly. Confirm `tools/list` contains
+   the advertised tool catalog.
+5. For an end-to-end read-only smoke check, call `tools/call` with `list_systems` and inspect the
+   direct JSON-RPC response. End the session with `DELETE /mcp` when finished.
 
 Example protocol messages, sent through the authenticated helper to the verified endpoint. For
 each call, retain the JSON response needed for the next step; never print or capture the Bearer
@@ -175,7 +173,8 @@ header itself.
 ```sh
 satellite_request -X POST "$SATELLITE_BASE_URL/mcp" \
   -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"agent","version":"1.0"}}}'
 ```
 
 Read `result.sessionId` from the MCP response. Use that value only in the current workflow as the
@@ -184,17 +183,23 @@ Read `result.sessionId` from the MCP response. Use that value only in the curren
 ```sh
 satellite_request -X POST "$SATELLITE_BASE_URL/mcp" \
   -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
   -H 'mcp-session-id: <session-id-from-initialize>' \
+  -H 'MCP-Protocol-Version: 2025-06-18' \
   -d '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}'
 
 satellite_request -X POST "$SATELLITE_BASE_URL/mcp" \
   -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
   -H 'mcp-session-id: <session-id-from-initialize>' \
+  -H 'MCP-Protocol-Version: 2025-06-18' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
 
 satellite_request -X POST "$SATELLITE_BASE_URL/mcp" \
   -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
   -H 'mcp-session-id: <session-id-from-initialize>' \
+  -H 'MCP-Protocol-Version: 2025-06-18' \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_systems","arguments":{}}}'
 ```
 
@@ -217,28 +222,18 @@ It is not the MCP handshake and must not be used as proof of MCP connectivity. A
 `GET /` is also not proof of MCP connectivity. Do not use an arbitrary `GET /mcp` failure to infer
 that the MCP adapter is unavailable; check the app contract and exercise `POST /mcp`.
 
-## Satellite Worker asynchronous POST responses
+## Satellite response model
 
-The Bonjour service may be a Satellite worker that forwards POST requests to the app's mutation
-writer. On that transport, the outer HTTP response is intentionally asynchronous and is separate
-from the inner MCP exchange:
+`POST /mcp` and `DELETE /mcp` use Streamable HTTP synchronously. A JSON-RPC request's HTTP
+response carries its JSON-RPC result directly; `initialize` supplies `Mcp-Session-Id`. A
+notification receives HTTP `202` with no body. A slow MCP call returns HTTP `504` with JSON-RPC
+error `-32001`; retry it with the same JSON-RPC `id`.
 
-- `POST /mcp` can return HTTP `202` with `data.state: "accepted"`, a `mutationID`, and a `statusURL`.
-  This confirms queue acceptance only; it is neither an MCP result nor evidence of an MCP failure.
-- Poll the returned status URL on the same verified host using the authenticated helper. Continue
-  while the state is `accepted`. On `durable`, base64-decode `data.httpResponse` in memory. It
-  contains the raw inner HTTP response; split its headers from its body, then parse the body as
-  JSON-RPC. Use the inner status and JSON-RPC result/error to decide whether the call succeeded.
-- The inner `initialize` result contains the `sessionId`. Include it as `mcp-session-id` in every
-  subsequent MCP POST, including `notifications/initialized`, `tools/list`, and `tools/call`; poll
-  each outer acknowledgement and decode its inner response in the same way.
-- `GET /` and the optional `GET /mcp` metadata endpoint only verify HTTP reachability/advertised
-  metadata. Neither proves that an MCP session or tool call succeeded.
-- `GET /mutations/<id>` is used only to retrieve the asynchronous transport result. It does not
-  replace MCP tool calls for reading or changing systems, projects, tactics, or tasks.
-- On `failed`, `canceled`, or `timedOut`, stop or follow the explicit returned retry guidance. Do
-  not treat the outer envelope as the actual outcome, retry a non-idempotent tool call blindly, or
-  switch to direct REST when project instructions require MCP.
+REST mutations (`POST`/`PATCH`/`DELETE` on non-MCP routes) still use the asynchronous worker
+envelope: HTTP `202` with `data.mutationID` and `data.statusURL`. Poll that status URL until
+terminal; on `durable`, base64-decode `data.httpResponse` in memory to inspect the inner HTTP
+response. `GET /mutations/<id>` retrieves that REST transport result only. Continue to use MCP
+tools for Ecelyo entity reads and writes.
 
 System selection is separate from Bonjour discovery. The Bonjour instance name describes the
 service/host and its `sys_id` is the system announced by that service; neither is necessarily the
@@ -258,7 +253,8 @@ access, HTTP authentication, and the MCP handshake into “Satellite is down.”
 | `DNSServiceBrowse failed -65563 (Service Not Running)` or another Bonjour daemon error occurs in the restricted run | Bonjour discovery did not run successfully in that context; it does not prove there are zero services. | Re-run the same discovery in the owner's approved macOS login context. If host-level discovery still fails, report the exact DNS-SD error and ask the user for the intended current address or to restore Bonjour. |
 | Bonjour succeeds, but the host-level `GET /` fails | The resolved host/port was not reachable at the time of the check. | Report the resolved host and advertised port, command exit code, HTTP status if any, and exact error. If this is the same Mac, inspect the advertised listening port with `rtk /usr/sbin/lsof -nP -iTCP:<port> -sTCP:LISTEN`; check IPv6 loopback only if a local listener is shown. |
 | `GET /` succeeds but the authenticated `POST /mcp` returns HTTP `401` | The base service is reachable; the MCP request reached an authentication gate and was rejected. | Check Keychain access and that the helper attached the Bearer header. Do not rediscover the host solely because of `401`. If the stored credential is explicitly rejected, use the secure replacement process above. |
-| `POST /mcp` returns HTTP `202` with `data.mutationID` and `data.statusURL` | The Satellite worker accepted the request for asynchronous forwarding; the MCP result is not in this envelope. | Poll the returned status URL. When `data.state` is `durable`, base64-decode `data.httpResponse` and inspect the inner HTTP/JSON-RPC response. |
+| A non-MCP REST mutation returns HTTP `202` with `data.mutationID` and `data.statusURL` | The REST worker accepted the mutation asynchronously. | Poll the returned status URL and inspect the inner response when `data.state` is `durable`. |
+| `POST /mcp` request receives HTTP `202` | This is the expected empty response for a JSON-RPC notification, not an asynchronous worker envelope. | Continue the MCP lifecycle; do not poll `/mutations`. |
 | `POST /mcp` returns HTTP `404`, `405`, or a JSON-RPC error | The HTTP server responded. This is an MCP path/method/version/request issue, not a basic network failure. | Compare the request with `local-server-mcp.md`; report HTTP status and JSON-RPC error code/message. Do not infer that the host is unreachable. |
 | `initialize` succeeds but `tools/list` or `tools/call` returns an MCP error | Transport and initialization worked; the failure is in session handling, tool discovery, arguments, data loading, or the tool itself. | Preserve the JSON-RPC code/message and identify the exact MCP method/tool that failed. |
 
@@ -335,8 +331,8 @@ the result **not yet tested from the host context**.
 3. Use the Keychain-backed `satellite_request` helper for authenticated MCP traffic to
    `POST $SATELLITE_BASE_URL/mcp`.
 4. Complete `initialize`, `notifications/initialized`, and `tools/list`, preserving the returned
-   `mcp-session-id` for that workflow. If POST returns the worker's `202` envelope, poll its
-   `statusURL` and decode the durable inner response before proceeding.
+   `mcp-session-id` for that workflow. MCP JSON-RPC requests return direct responses; only
+   notifications return an empty HTTP `202`. Do not poll `/mutations` for MCP responses.
 5. For task selection, call MCP `list_systems` to identify the intended system, then use
    `list_projects`, `list_tactics`, and `list_tasks` with the exact `systemId`. Call
    `list_tasks` with the system filter and use Ecelyo's priority order when selecting work.
@@ -345,7 +341,7 @@ the result **not yet tested from the host context**.
 
 ## Preferred Commands
 
-Prefer a registered MCP client only when it supports Ecelyo's documented HTTP endpoint and
+Prefer a registered generic MCP client configured for Ecelyo's Streamable HTTP endpoint and
 session contract. Otherwise use `satellite_request` from `references/endpoint-cheatsheet.md` to
 send the documented JSON-RPC requests to `POST /mcp`. The `tools/mock-agent` utility is a direct
 REST client, not an MCP client; use it only for an explicitly chosen REST fallback or REST-specific

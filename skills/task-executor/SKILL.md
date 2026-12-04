@@ -18,13 +18,13 @@ Resolve the intended system by exact ID with `list_systems` and pass that ID exp
 system-scoped tools. Bonjour's service instance name and advertised `sys_id` describe the discovered
 service/announced system; they do not select the requested system.
 
-Some Satellite workers return HTTP `202 Accepted` for each MCP POST, with an outer
-`data.mutationID`/`data.statusURL` envelope. Treat it as a transport acknowledgement only: poll the
-status URL with the authenticated helper until terminal, then base64-decode `data.httpResponse` on
-`durable` and parse the inner HTTP/JSON-RPC response. Obtain the session ID from the inner
-`initialize` result and include it in `mcp-session-id` on every later MCP POST. Resolve every
-asynchronous envelope before deciding whether an MCP read or state update succeeded. The status
-GET retrieves the worker transport result; task records themselves remain accessed through MCP.
+Prefer a registered generic MCP client configured for Ecelyo's Streamable HTTP endpoint at
+`$SATELLITE_BASE_URL/mcp`. JSON-RPC requests return their response directly, `initialize` returns
+the session in `Mcp-Session-Id`, and notifications return HTTP `202` with no body. Send the session
+ID and negotiated protocol version on subsequent requests, then delete the session when finished.
+Use the authenticated `satellite_request` helper only when the runtime has no compatible MCP
+client. Asynchronous `202` mutation envelopes and `/mutations/<id>` polling apply only to REST
+mutation routes, not MCP requests.
 
 **Sandbox warning:** A sandboxed agent must not try to reach the Ecelyo Satellite/local server from
 inside the restricted sandbox. Before any Ecelyo request, run it through the approved host context or
