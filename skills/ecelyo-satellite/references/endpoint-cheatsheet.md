@@ -36,17 +36,20 @@ The helper passes the header through stdin and reads a fresh token for each requ
 verbose or trace flags and redirect following. For JSON bodies, pass literal data as shown below
 or use `--data-binary @file` so stdin remains available for the header.
 
-## Asynchronous Satellite worker responses
+## Satellite response model
 
-The Bonjour-discovered worker may accept every POST asynchronously. A `POST /mcp` response such as
-`HTTP 202` with `data.state: "accepted"`, `data.mutationID`, and `data.statusURL` is only an
-acknowledgement. It is not the MCP result. Poll the returned `statusURL` with the authenticated
-`satellite_request` helper until the state is terminal. On `durable`, `data.httpResponse` is
-base64-encoded raw inner HTTP response data. Decode it in memory, separate the HTTP headers from
-the body, and parse the body as the actual JSON-RPC response. Keep using the session ID from the
-inner `initialize` result in `mcp-session-id` on every later MCP POST, and resolve each POST's
-worker envelope before inspecting its result. The `GET /mutations/<id>` request retrieves the
-transport result only; use MCP tools for Ecelyo entity reads and writes.
+`POST /mcp` and `DELETE /mcp` use Streamable HTTP synchronously. JSON-RPC requests return their
+JSON-RPC response directly; `initialize` returns the session in the `Mcp-Session-Id` header.
+JSON-RPC notifications and client responses receive HTTP `202` with no body. `DELETE /mcp` ends
+the session with HTTP `204`. A slow MCP call returns HTTP `504` with JSON-RPC error `-32001`;
+retry it with the same JSON-RPC `id`.
+
+REST mutations (`POST`/`PATCH`/`DELETE` on non-MCP routes) remain asynchronous: HTTP `202` with
+`data.state: "accepted"`, `data.mutationID`, and `data.statusURL`. Poll the `statusURL` using the
+authenticated `satellite_request` helper until terminal. On `durable`, `data.httpResponse` is the
+base64-encoded raw inner HTTP response; decode it in memory and inspect that response. `GET
+/mutations/<id>` retrieves this REST transport result only; use MCP tools for Ecelyo entity reads
+and writes.
 
 The Bonjour service instance name is a service/host label, not necessarily an Ecelyo system name.
 Its TXT `sys_id` identifies the announced system, which may differ from the requested target. Use
