@@ -18,12 +18,28 @@ Use this skill to make an advisory, explainable model recommendation. It does no
 ## Selection Rules
 
 - Treat `models:` metadata as advisory and local. Do not claim that it is a current vendor catalog or a benchmark result.
-- Do not invent model identifiers, infer model capability from a name, or use a model that is absent from the applicable skills' metadata.
-- Leave the recommendation empty when no matching skill declares models. State why instead of guessing.
+- Before recommending or writing `suggestedAIModels`, compare candidates with the current model catalog exposed by this Codex runtime or the task system. Runtime availability is authoritative for whether a model can be selected; skill metadata only explains which models the skill author associated with the work.
+- Do not invent model identifiers or infer capabilities from names. Never recommend an unavailable ID as a selectable model. If skill metadata is stale or no matching skill declares a currently available model, use a suitable model from the current catalog and label that fallback as catalog-based rather than skill-derived.
+- Leave the recommendation empty only when no applicable model is available in the current catalog. Explain the mismatch instead of copying a stale identifier into Ecelyo.
 - Consider the task's primary work before secondary work. For example, select a SwiftUI specialist before a general validation skill for a SwiftUI feature; use the validation model as a fallback only when its guidance is also relevant.
 - Keep recommendations separate from the task's actual agent role, technology, assignee, and deeplink.
 - Preserve stored order exactly. In Ecelyo, the Suggested AI Models value is an ordered preference list, not a set.
-- When the task has a model catalog, validate every recommendation against it. If a skill's model is absent from the catalog, report the mismatch; do not silently substitute another model.
+- Validate every final recommendation against the active model catalog. If a skill's model is absent, report the stale ID and select a suitable available model when one exists.
+
+## Current Codex Model Catalog
+
+Use the live catalog exposed by the current Codex runtime when available; the list below records the current options observed on 2026-12-04 and is a fallback reference, not a promise that every account or task can select every model:
+
+- `gpt-6.2-astra` — most capable option for complex coding and professional work.
+- `gpt-6.2-sol` — current general-purpose coding and everyday work model.
+- `gpt-6.1-terra` — efficient option for visual understanding and computer use.
+- `gpt-6.1-sol` — previous-generation coding and everyday work option.
+- `gpt-6-astra` — previous-generation option for complex coding and professional work.
+- `gpt-6-sol` — legacy coding and everyday work option.
+- `gpt-6-luna` — fast, lower-cost option for simpler work.
+- `gpt-5.6-luna` — legacy fast option for simpler work.
+
+Prefer the live catalog over this dated snapshot. Models from external vendors (for example GLM, Kimi, or DeepSeek) are selectable only when the current runtime or task catalog explicitly includes their canonical IDs.
 
 ## Ecelyo Task Intake
 
@@ -60,15 +76,10 @@ Confidence: low
 
 ## User-Configured Routing Preferences
 
-These preferences are explicit user policy and are separate from installed skills' advisory
-`models:` metadata:
+Apply an explicit model choice from the user to that task when its canonical ID is available in the active runtime. Otherwise use these current-runtime defaults, then append compatible skill-derived models in priority order:
 
-- Prefer `GLM-5.2` for complex implementation or execution tasks.
-- Prefer `Kimi K3` for tasks whose primary risk is complex analysis, investigation, planning, or review.
-- Prefer `DeepSeek V4 Flash` for Medium and Trivial tasks when the task's agent and applicable skill
-  can leverage it.
-- If a task is Medium or Trivial but requires complex analysis, prefer `Kimi K3`; if it requires
-  complex implementation, prefer `GLM-5.2`.
-- Keep the applicable skill-derived models as ordered fallbacks after the user-configured preference.
-- Treat these identifiers as user-provided preferences unless the active model catalog confirms them;
-  do not claim catalog availability when no catalog is exposed.
+- Prefer `gpt-6.2-astra` for complex implementation, analysis, investigation, or high-risk review.
+- Prefer `gpt-6.2-sol` for ordinary software implementation and general execution.
+- Prefer `gpt-6.1-terra` when visual understanding or computer use is central.
+- Prefer `gpt-6-luna` for simple, bounded, or fast-turnaround work, or whenever the user explicitly selects Luna for a task.
+- These defaults do not override a task system's explicit allowed-model restriction. If the task catalog rejects the selected model, report the exact mismatch and wait for an eligible model or an authorized task-catalog update; do not claim the task with another model silently.
