@@ -351,6 +351,28 @@ validation and delivery step must work while the screen is locked and nobody is 
 - Before editing a version, record the exact target version and the product owner's authorization in the PR description. If either the authorization or the dedicated PR is missing, leave the version unchanged and stop before committing or pushing version changes.
 - Build-number changes are separate from product-version changes and must never be treated as implicit authorization for a version bump.
 
+### Test requirement exceptions
+
+Before merging, classify the actual diff rather than relying only on file extensions:
+
+- An authorized version-only change is limited to the version metadata covered by the Product
+  version-change gate, including an explicitly authorized build-number bump. A project or release
+  metadata file changed only for that version value remains version-only.
+- A documentation-only change contains only documentation, specifications, release notes, or other
+  non-executable written content and does not change source code, tests, build behavior, project
+  settings beyond the version-only exception, scripts, workflows, dependencies, or generated
+  product assets.
+- For an authorized version-only or documentation-only change, passing tests are not a prerequisite
+  for merging. Tests may be skipped or left unrun, and a test failure alone does not block the merge.
+  Record the skipped, unrun, or failed tests and the reason in the task and pull-request closeout.
+- This exception does not waive diff review, applicable non-test validation (such as metadata,
+  Markdown, or formatting checks), pull-request requirements, `needsHumanReview`, branch
+  protections, or task-state synchronization. A failing required check that is not a test still
+  blocks delivery.
+- If the diff includes any behavior change, executable source, test change, runtime-affecting build
+  or project setting, script, workflow, dependency, or generated product asset outside the narrow
+  version-only exception, apply the normal project test gate before merging.
+
 1. Confirm the destination project is not archived, the tactic is neither archived nor `accomplished`, and the task fits the tactic goal. A derived `finished` tactic is eligible for aligned new work and does not need manual reopening.
 2. Resolve the assigned canonical branch slug and use a dedicated non-main worktree. As soon as
    execution starts, rename that newly created or assigned worktree to
