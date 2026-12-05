@@ -87,6 +87,21 @@ conversation scheme and the actual identifier for this conversation, such as
   move it to `wip`, create its worktree, or begin implementation. Leave it available for a later
   run with a valid conversation deeplink; never make up a URL to satisfy the field.
 
+## Ecelyo task and tactic navigation links
+
+Every human-facing work summary and closeout must include two separate, real Ecelyo navigation
+deeplinks:
+
+- `Ecelyo task`: a verified link that opens the current task in Ecelyo.
+- `Ecelyo tactic`: a verified link that opens the current tactic in Ecelyo.
+
+These are app-navigation links, distinct from the task's `deeplinkUrl`, which must continue to point
+to the live agent conversation. Obtain both links from Ecelyo's canonical record, supported MCP/API
+response, or verified app-navigation link generation. Do not invent a URL from an ID, substitute the
+conversation deeplink, task or tactic web URL, pull-request URL, or generic Ecelyo home page. If
+either navigation link cannot be obtained and verified, report that synchronization gap and do not
+claim the summary or closeout is complete.
+
 ## Selection and ownership
 
 When the user asks for the next task, use MCP `list_tasks` scoped to the intended system and apply
@@ -480,8 +495,9 @@ or stop.` For a gate that needs human action, give the smallest useful alternati
   cannot be identified safely, preserve the data, record the exact cleanup blocker, and do not mark
   the task `finished`.
 
-The final response must include task title and ID, project, tactic, branch, validation, pull request
-URL and state, cleanup result, acceptance-criteria result, and an unambiguous task status. Report
+The final response must include task title and ID, project, tactic, verified Ecelyo task and tactic
+navigation deeplinks, branch, validation, pull request URL and state, cleanup result,
+acceptance-criteria result, and an unambiguous task status. Report
 `**BLOCKED**` only for a genuine execution blocker, including its owner and required next action;
 when human review is the only remaining gate, report `**IN REVIEW**` and use Ecelyo state `in review`.
 Use `task-manager-assistant` to make that closeout human-readable: include direct links to relevant
@@ -493,8 +509,9 @@ must include the date on which the summary was created in CET. Start the summary
 `Summary created: YYYY-MM-DD (CET, UTC+01:00)`. Use the current date at the moment the summary is
 written, not a task, commit, or status-update date and not the agent's local timezone.
 The final task summary and any tactic completion summary must also include the implementation
-start timestamp, implementation end timestamp, elapsed implementation time, and effort with its
-brief rationale, using the formats defined in `Timing and effort tracking`.
+start timestamp, implementation end timestamp, elapsed implementation time, effort with its brief
+rationale, and the verified Ecelyo task and tactic navigation deeplinks, using the formats defined
+in `Timing and effort tracking`.
 
 When a tactic reaches its completed (`finished`) state, also include a clearly labeled tactic
 completion summary. Agents may mark a completed tactic as `finished` using MCP `update_tactic`
