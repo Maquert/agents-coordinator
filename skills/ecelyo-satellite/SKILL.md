@@ -57,11 +57,21 @@ whether this agent session has a verified route to the Mac running Ecelyo Satell
   permission flow. Treat that as a usable bridge only when the command runner confirms the approved
   command ran in the Mac host context. If approval is rejected or the runtime cannot establish that
   context, stop; do not switch to another shell, browser, or UI path to bypass the restriction.
-- If the session is cloud/hosted, sandboxed without a verified local bridge, or its runtime location
-  cannot be established, stop before Bonjour, testing any IP or `localhost`, or accessing the
-  Keychain. Tell the user clearly: “This session cannot verify access to the LAN on the Mac running
-  Ecelyo Satellite. Continue from a local Mac runtime or provide an explicitly configured, authorized
-  MCP/network bridge. This result does not indicate whether Satellite is running.”
+- If the session is explicitly cloud/hosted, stop before Bonjour, testing any IP or `localhost`, or
+  accessing the Keychain unless an explicitly configured and documented bridge is already available.
+- If runtime location is unknown, but the command runner supports the documented host-network
+  approval flow, do not stop solely because no Ecelyo MCP connector is registered or because runtime
+  metadata is inconclusive. Request one narrowly scoped, read-only Bonjour browse with
+  `require_escalated` to establish whether the command runs in the local Mac host context. Proceed
+  only if the runner confirms that host context and Bonjour resolves exactly one Satellite service;
+  then continue with the normal service resolution and health/MCP checks. If approval is rejected,
+  the runner cannot confirm host context, or discovery is ambiguous, stop without probing a guessed
+  IP, `localhost`, or the Keychain, and tell the user that this session could not verify the bridge.
+- If runtime is unknown and no such host-context approval flow is available, stop before Bonjour,
+  testing any IP or `localhost`, or accessing the Keychain. Tell the user clearly: “This session
+  cannot verify access to the LAN on the Mac running Ecelyo Satellite. Continue from a local Mac
+  runtime or provide an explicitly configured, authorized MCP/network bridge. This result does not
+  indicate whether Satellite is running.”
 
 Proceed to the normal discovery and authentication workflow only after the local Mac runtime or
 authorized bridge is verified. Runtime classification is a gate before connection attempts, not a
