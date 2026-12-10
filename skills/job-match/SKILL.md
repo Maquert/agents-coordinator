@@ -18,6 +18,10 @@ Use this skill when the user provides a job offer through the web and asks to ev
 - Read the nearest `AGENTS.md` before writing. Preserve existing files and conventions.
 - If the company folder does not exist, create it only when the company can be identified unambiguously. If several folders or CVs could be the target, ask before editing.
 
+## CV positioning and terminology
+
+For every tailored CV, start from the generic ATS source and preserve the established Staff/mobile identity, original structure, and strongest accomplishments. Add newly confirmed, offer-relevant skills as concise supporting context within the related experience; do not make a secondary skill or tool the candidate’s headline or professional identity. Where accurate, use **agent harness** as the umbrella for Ecelyo-based agent skills and workflows, and remove redundant AI-agent/workflow/guardrail buzzwords instead of listing them all. Keep concrete evidence and avoid overstating web or backend experience. Keep **XCTest** and **Swift Testing** in the dedicated Mobile testing section of the generic ATS CV and every tailored CV.
+
 ## Current CV rule
 
 “Current CV” means the ATS CV already stored in the selected company folder, never the generic CV in the central `CV` folder. Find the ATS Markdown CV first, using filenames containing `ATS` or the folder's company-specific ATS convention.
