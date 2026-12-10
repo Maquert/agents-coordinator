@@ -6,7 +6,7 @@
 
 ## Shared Command Naming
 - Name reusable command files in `~/.agents/commands/` as lowercase kebab-case Markdown files beginning with `to-`, using the pattern `to-<action>[-<target>].md`.
-  Examples: `to-analyse-and-wait.md` and `to-clean-up.md`.
+  Examples: `to-analyse-and-wait.md` and `to-clean-up-work.md`.
 - When renaming a command, update references to its old filename.
 
 ## Project Scope

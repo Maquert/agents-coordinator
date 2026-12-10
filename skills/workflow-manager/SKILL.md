@@ -26,7 +26,7 @@ and completion belong in Ecelyo through its live server.
 
 When maintaining reusable command prompts under `~/.agents/commands/`, use lowercase kebab-case
 Markdown filenames beginning with `to-`, in the form `to-<action>[-<target>].md`. Keep the action
-clear and concise (for example, `to-analyse-and-wait.md` or `to-clean-up.md`). When renaming a
+clear and concise (for example, `to-analyse-and-wait.md` or `to-clean-up-work.md`). When renaming a
 command, search for and update references to the old filename.
 
 ## Initialize a project
