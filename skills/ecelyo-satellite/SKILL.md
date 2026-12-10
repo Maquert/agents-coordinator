@@ -137,6 +137,9 @@ Ecelyo Satellite instances advertise their presence on the local network via Mul
 - **Per-workflow discovery**: Run discovery before constructing the Satellite base URL for each workflow; do not reuse a persisted IP or host cache.
 - **Resolution flow**: browse `_ecelyo._tcp.local.`, resolve exactly one service with `dns-sd -L`,
   then resolve its advertised hostname with `dns-sd -G v4` to obtain the current IP and port. Keep the resulting host and port only in a current-shell `SATELLITE_BASE_URL` value.
+- Bonjour discovers the live Satellite endpoint only. Its TXT `sys_id` identifies whichever
+  system is active on that Satellite; it is not the target selector. Never infer the intended
+  system from the Bonjour `sys_id` or rely on the server's active-system default for scoped work.
 - **Repository client**: `swift run --package-path tools/mock-agent mock-agent discover` performs
   the same Bonjour resolution and prints the current base URL.
 - Discovery must fail clearly when zero or multiple servers are advertised; never choose an arbitrary server.
@@ -293,10 +296,26 @@ If the Bonjour instance belongs to the current Mac and IPv4 fails, check the adv
 verify `GET /` at the matching bracketed loopback URL (for example `http://[::1]:8080/`) with
 `--noproxy '*'`, then use that verified URL for the MCP endpoint. Keep it scoped to this workflow.
 
-An inactive system means only that it is not selected or focused in Ecelyo's UI; it does not mean
-the system is offline or ineligible. Resolve the intended `systemId` from the target project, tactic,
-or task, and pass it explicitly to the corresponding MCP tool rather than relying on the UI's active
-system. When a registered system's iCloud data is still downloading, honor the app's documented
+### Required target-system selection
+
+Before reading or changing system-scoped Ecelyo data, establish the exact target `systemId`:
+
+1. Use the exact ID explicitly supplied by the user or applicable workspace/project instructions.
+2. If neither supplies it, call MCP `list_systems` for discovery and resolve the intended system
+   from reliable task context. Match the exact ID; do not substitute the Bonjour TXT `sys_id`, the
+   active system, or a name-only near match.
+3. If the intended system still cannot be identified confidently, ask the user for its system ID
+   before continuing with target-specific reads or writes.
+
+For every MCP tool that accepts `systemId`, pass the verified exact ID explicitly, including
+`list_projects`, `list_tactics`, and `list_tasks`. Never omit it to use the active-system default.
+When a tool such as `get_task` accepts only an entity ID and has no `systemId` parameter, use the
+exact entity ID, verify the returned `systemId` against the intended ID, and do not act on a record
+from another system. Do not invent unsupported parameters or use a REST route to bypass the MCP
+contract. An inactive system remains addressable; its inactive status is not a reason to change
+targets.
+
+When a registered system's iCloud data is still downloading, honor the app's documented
 asynchronous fetch behavior and six-second limit; report retryable pending data separately from an
 unknown ID or a transport failure.
 
@@ -346,9 +365,11 @@ the result **not yet tested from the host context**.
    `mcp-session-id` for that workflow. MCP JSON-RPC requests return direct responses; notifications
    and client responses return an empty HTTP `202`; `DELETE /mcp` returns `204`. Do not poll
    `/mutations` for MCP responses.
-5. For task selection, call MCP `list_systems` to identify the intended system, then use
-   `list_projects`, `list_tactics`, and `list_tasks` with the exact `systemId`. Call
-   `list_tasks` with the system filter and use Ecelyo's priority order when selecting work.
+5. Before task selection, establish the target system ID using **Required target-system selection**.
+   Call `list_systems` to verify the exact ID when needed, then always pass that explicit ID to
+   `list_projects`, `list_tactics`, and `list_tasks`. If the ID is unknown and cannot be resolved
+   reliably from task context, ask the user before continuing. Use Ecelyo's priority order when
+   selecting work.
 6. Read or change records through the corresponding MCP tools (`get_task`, `create_task`,
    `update_task`, and others). Use direct REST routes only under the explicit fallback rules below.
 

@@ -31,6 +31,12 @@
   Ecelyo's native Streamable HTTP endpoint (`POST /mcp`); follow the `ecelyo-satellite` skill for
   session/version headers and the `satellite_request` fallback. MCP request responses are direct;
   `/mutations` polling applies only to asynchronous REST mutation routes.
+- Bonjour discovery identifies the live Satellite endpoint, not the intended Ecelyo system. Its
+  advertised TXT `sys_id` refers to whichever system is currently active on that server; never use
+  it as the target selector. After connecting, call MCP `list_systems`, match the exact target
+  system ID supplied by the user or the applicable workspace instructions, and pass that exact
+  `systemId` explicitly to every system-scoped project, tactic, or task operation. Do not rely on
+  the Satellite's active-system default.
 - Read Ecelyo Satellite's token only from the canonical macOS generic-password item with service `com.ecelyo.local-server` and account `server-token`. Follow the `ecelyo-satellite` skill for the in-memory Bearer header and output-discarding Keychain probe. If access fails in a sandbox, retry the same item in the owner's macOS login session using the normal approval flow. Do not ask for alternate items or create per-agent copies. Never print, export, or persist the token outside Keychain. Obtain explicit approval immediately before creating or replacing the item, and have the owner enter the token through a trusted secure input path.
 - By default, agents must load and use the `ecelyo-satellite` skill before performing task selection, task status reads, or task status updates unless a stronger local instruction explicitly overrides it.
 - Treat the Ecelyo local HTTP server as the primary workflow state for task progress updates.
