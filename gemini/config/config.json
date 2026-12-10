@@ -11,7 +11,7 @@
       "schemaVersion": 1
     },
     "ecelyo-tactic-ci": {
-      "enabled": false,
+      "enabled": true,
       "projectId": "e5e62007-3272-40a2-b61c-c9e278cadd58",
       "schemaVersion": 1
     },
