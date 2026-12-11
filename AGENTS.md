@@ -4,13 +4,19 @@
 - The source of truth is under `~/.agents`.
 - Commands, skills, worktrees, and any other agent resources must be checked under `~/.agents` first unless stated otherwise.
 
+## Sensitive Data and Local Paths
+- Keep shared instructions, commands, and skills generic. Do not add personal names, email addresses, CV details, secrets, private task or project IDs, machine hostnames, local IP addresses, or user-specific absolute paths.
+- Put project-specific workspace paths and private working locations, including iCloud Drive paths and personal document filenames, only in that project's own `AGENTS.md` or its private local configuration. Do not copy them into `~/.agents` resources.
+- Prefer project names, repository-relative paths, `~`, or environment variables when they preserve the needed meaning. Use placeholders in shared examples; never put real credentials in tracked files.
+- Before publishing shared resources, check the changed files for personal data, local infrastructure details, and credentials.
+
 ## Shared Command Naming
 - Name reusable command files in `~/.agents/commands/` as lowercase kebab-case Markdown files beginning with `to-`, using the pattern `to-<action>[-<target>].md`.
   Examples: `to-analyse-and-wait.md` and `to-clean-up-work.md`.
 - When renaming a command, update references to its old filename.
 
 ## Project Scope
-- This shared agent workflow is scoped to the Ecelyo App project at `/Users/mhjaso/Developer/Projects/ecelyo_app`. Work on Ecelyo App only; do not select or execute work for Turnia/Turnera or another product repository based on an open workspace, remembered context, task queue, or automation.
+- This shared agent workflow is scoped to the Ecelyo App project. Work on Ecelyo App only; do not select or execute work for Turnia/Turnera or another product repository based on an open workspace, remembered context, task queue, or automation. Resolve its workspace from the project's own instructions or an explicitly designated project context.
 - For Ecelyo-scoped automations, verify that the active Ecelyo system is Ecelyo App before selecting a tactic or task. If Satellite reports a different product system (including Turnera), skip the run and report that no eligible Ecelyo App work was found. Do not claim its tasks, create its worktrees, or inspect or modify its repository.
 - If a direct user request appears to require work outside Ecelyo App, stop before entering that repository or changing files and ask the user to explicitly confirm the scope override. A confirmed one-off override applies only to that request; the default scope remains Ecelyo App.
 
@@ -100,7 +106,7 @@
   execution level: task state for task-level threads, tactic state for tactic-level threads. Do not
   infer state from a conversation merely being open or from an unrelated child task.
 - When the `ecelyo-methodology` skill is in use and the Ecelyo API is missing an operation needed to preserve the methodology, record that as follow-up work for the Ecelyo project under the `local server improvements` tactic.
-- When an agent needs to perform a task-related API action that Ecelyo Satellite does not support, the agent must add that need as work for the Ecelyo project at `/Users/mhjaso/Developer/Projects/ecelyo_app`.
+- When an agent needs to perform a task-related API action that Ecelyo Satellite does not support, the agent must add that need as work for the Ecelyo App project.
 - File that follow-up under the project issues and the tactic `local server improvements`.
 - If the needed project issue or tactic does not exist, create it.
 - If an agent updates an existing task's description (rescoping, clarifying, correcting a stale premise), it must add a follow-up child task capturing that update and start working on it immediately, so the change is not lost to a later edit, a concurrent agent, or a dropped session.
@@ -204,7 +210,7 @@ When a tactic reaches its completed (`finished`) state, include a Markdown table
 - If Ecelyo connectivity fails during a task-dependent workflow, stop immediately and ask the user to start the server.
 - Surface failed Ecelyo synchronization as a blocking error, not as a quiet note or optional warning.
 - Make clear that no task work can proceed until Ecelyo Satellite responds.
-- When the Ecelyo API is missing a needed operation, do not silently work around it and stop there; create or update the corresponding Ecelyo project issue under `/Users/mhjaso/Developer/Projects/ecelyo_app`, using the project issues area and the `local server improvements` tactic.
+- When the Ecelyo API is missing a needed operation, do not silently work around it and stop there; create or update the corresponding issue in the Ecelyo App project issues area, under the `local server improvements` tactic.
 - When the Ecelyo task record or repository map already narrows the relevant files, use that narrower scope first instead of widening the read set by default.
 - For UI work, start with the narrowest dedicated screenshot or snapshot contract that covers the changed surface; only widen to broader screenshot suites after the focused path is missing or proves insufficient.
 - Mock implementations and debug-only code must never ship in release builds; guard them under the `DEBUG` compiler flag and keep release codepaths free of mock/debug-only dependencies.
@@ -232,6 +238,6 @@ When a tactic reaches its completed (`finished`) state, include a Markdown table
 ## Markdown Formatting
 - When markdown output is requested, return it in code format.
 
-@/Users/mhjaso/.codex/RTK.md
+@~/.codex/RTK.md
 
 ## Imported Claude Cowork project instructions
