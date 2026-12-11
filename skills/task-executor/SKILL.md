@@ -116,6 +116,16 @@ relationships, and human-review gates. The order of an explicit chain takes prec
 other selection heuristic: do not skip a prerequisite or reorder chained tasks merely because a
 later task looks easier.
 
+Before claiming or starting work in the current project, validate that the selected tactic and its
+pending work still fit that project's present scope and do not conflict with its current direction,
+specifications, or active work. Read the tactic goal and inspect the first task in its dependency
+chain that defines or establishes the work; use that task's description and acceptance criteria as
+the representative scope for this check. Reviewing that definition task is sufficient: do not
+individually re-evaluate every pending task unless it reveals a concrete ambiguity, mismatch, or
+conflict that requires tracing a specific dependent task. If the definition task or tactic conflicts
+with current project scope, stop before claiming or coding, describe the evidence, and resolve the
+scope with the human or select a coherent eligible tactic.
+
 Among tasks that are eligible at the current position in the chain, prefer completing tasks that
 are likely to resolve without human intervention. Whenever possible, leave challenging tasks or
 tasks likely to require clarification, approval, or human review until the independently resolvable
