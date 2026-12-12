@@ -3,11 +3,6 @@
     "cartenario-tactic-maintenance": {
       "enabled": false,
       "projectId": "0a66fbf3-b21f-4eac-a8a8-62266cc3f971",
-      "resolvedPermissions": {
-        "workspaceUris": [
-          "file:///Users/mhjaso/Developer/Projects/Cartenario"
-        ]
-      },
       "schemaVersion": 1
     },
     "ecelyo-tactic-ci": {
@@ -43,7 +38,7 @@
         "command(ifconfig)",
         "command(curl -s \"http://192.168.1.133:8080/tasks/7EB2AC5E-2F4B-4AE1-A350-35A47AD16D70\")",
         "command(git branch)",
-        "command(python3 /Users/mhjaso/.gemini/antigravity/scratch/apply_settings.py)",
+        "command(python3 $HOME/.gemini/antigravity/scratch/apply_settings.py)",
         "command(git diff)",
         "command(find)",
         "read_file(/Users/mhjaso/Library/Application Support/Antigravity)",
