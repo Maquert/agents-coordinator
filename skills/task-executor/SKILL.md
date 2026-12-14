@@ -505,14 +505,40 @@ or stop.` For a gate that needs human action, give the smallest useful alternati
   cannot be identified safely, preserve the data, record the exact cleanup blocker, and do not mark
   the task `finished`.
 
-The final response must include task title and ID, project, tactic, verified Ecelyo task and tactic
-navigation deeplinks, branch, validation, pull request URL and state, cleanup result,
-acceptance-criteria result, and an unambiguous task status. Report
-`**BLOCKED**` only for a genuine execution blocker, including its owner and required next action;
-when human review is the only remaining gate, report `**IN REVIEW**` and use Ecelyo state `in review`.
-Use `task-manager-assistant` to make that closeout human-readable: include direct links to relevant
-files or review artifacts, show useful renders or screenshots inline when possible, and mark an
-unresolved execution blocker as `**BLOCKED**` with its owner and required next action.
+Every task execution summary must end with one `Task Closeout` Markdown table using this exact
+row order and these row titles:
+
+| Task closeout field | Task 1 | Task 2 |
+| --- | --- | --- |
+| Project | <project name> (<project ID>) | <project name> (<project ID>) |
+| Tactic | <tactic name> (<tactic ID>) | <tactic name> (<tactic ID>) |
+| Task | <exact task title> (<task ID>) | <exact task title> (<task ID>) |
+| Pull request | <URL> (<merged, open, or not created; reason if not created)> | <URL> (<merged, open, or not created; reason if not created)> |
+| Branch | <branch name> (commit <full or short SHA>) | <branch name> (commit <full or short SHA>) |
+| Worktree | <removed/clean, or retained path and exact reason> | <removed/clean, or retained path and exact reason> |
+| Task status | **FINISHED**, **IN REVIEW**, or **BLOCKED** | **FINISHED**, **IN REVIEW**, or **BLOCKED** |
+
+Use exactly one task column for each task claimed in the run. For a single task, show one task
+column; for multiple claimed tasks, show one column per task, with all tasks in the same table.
+Never use a generic batch column or omit a claimed task. Omit unused task columns from the rendered
+table. Put verified Ecelyo task and tactic navigation deeplinks in their respective `Task` and
+`Tactic` cells, as Markdown links on the title/name; these are app-navigation links, not the live
+conversation `deeplinkUrl`. Never fabricate them. If a link is unavailable, state `Link unavailable`
+and the reason in that cell.
+
+The `Pull request` cell must state the canonical URL and exact state. If none was created, write
+`not created` with the reason. The `Branch` cell must include a concrete branch and commit SHA, or
+`N/A` with the reason if no branch was created. The `Worktree` cell must say `removed/clean` or give
+the retained path and exact cleanup reason. Use `**BLOCKED**` only for a genuine execution blocker;
+when human review is the only remaining gate, use `**IN REVIEW**`. `**FINISHED**` is valid only after
+all completion and cleanup gates pass.
+
+Keep the summary date, implementation start and end timestamps, elapsed duration, effort and brief
+rationale, acceptance-criteria evidence, validation results, and remaining gates immediately before
+the table. Tactic completion summaries must also end with this same table format, with one column
+for each task claimed during the tactic run. Use `task-manager-assistant` to make the explanation
+human-readable, add relevant artifact links and visuals when useful, and name the owner and next
+action for any unresolved execution blocker.
 
 Every summary of work done, including the final task closeout and any tactic completion summary,
 must include the date on which the summary was created in CET. Start the summary with exactly:
@@ -530,27 +556,25 @@ explicitly requires that completed state and all tasks are resolved. Agents are 
 from archiving, closing, deleting, or otherwise hiding tactics. Accomplishing a tactic and archiving
 it are distinct operations; archival remains a human-owned lifecycle action. A finished current-week
 Maintenance tactic may be reopened or reused when additional work arrives during the same week.
-The summary must contain one Markdown table for all tasks the agent worked on whose final state
-is `finished` or `blocked`. Use one column per task and exactly these context rows: `System`,
-`Project`, `Tactic`, and `Task`. Repeat the system, project, and tactic values in each task column so
-every column is self-contained. In each `Task` cell, include the exact task title and ID, its final
-state, and its pull-request URL and state (`N/A` when no pull request exists). Keep task-level
-validation, branch, cleanup, acceptance-criteria, and timing evidence in the surrounding summary.
-For a single task, use one task column; for two or more tasks, summarize all of them in the same
-table rather than creating one table per task.
+The summary must contain the same `Task Closeout` table defined above, with one column for each task
+claimed during the tactic run. Keep timing, effort, validation, acceptance-criteria evidence, and
+remaining work in the text immediately before the table.
 
 Use this shape:
 
-| Field | Task 1 | Task 2 |
+| Task closeout field | Task 1 | Task 2 |
 | --- | --- | --- |
-| System | <system name> (<system ID>) | <system name> (<system ID>) |
 | Project | <project name> (<project ID>) | <project name> (<project ID>) |
 | Tactic | <tactic name> (<tactic ID>) | <tactic name> (<tactic ID>) |
-| Task | <task title> (<task ID>); <finished or blocked>; <PR URL and state, or N/A> | <task title> (<task ID>); <finished or blocked>; <PR URL and state, or N/A> |
+| Task | [<task title> (<task ID>)](<verified Ecelyo task deeplink>) | [<task title> (<task ID>)](<verified Ecelyo task deeplink>) |
+| Pull request | <URL> (<merged, open, or not created; reason if not created)> | <URL> (<merged, open, or not created; reason if not created)> |
+| Branch | <branch name> (commit <SHA>) | <branch name> (commit <SHA>) |
+| Worktree | <removed/clean, or retained path and exact reason> | <removed/clean, or retained path and exact reason> |
+| Task status | **FINISHED**, **IN REVIEW**, or **BLOCKED** | **FINISHED**, **IN REVIEW**, or **BLOCKED** |
 
-After the table, identify any remaining unresolved tasks or gates so the human can see what is left.
-End with a brief, short summary of what was completed and what remains; explicitly say when nothing
-remains.
+Before the table, identify any remaining unresolved tasks or gates and give a brief summary of what
+was completed and what remains; explicitly say when nothing remains. The `Task Closeout` table is
+the final element of the summary.
 
 ## Batch mode
 
