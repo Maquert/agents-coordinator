@@ -6,14 +6,14 @@ description: Create or update Codex automations under ~/.codex/automations (auto
 
 # Automation Creator
 
-Use this skill to create, update, or troubleshoot Codex automations stored as TOML under `~/.codex/automations/<automation-id>/automation.toml`.
+Use this skill to create, update, or troubleshoot Codex automations stored as TOML under `~/.codex/automations/<task-name>/automation.toml`. The directory name follows the task naming pattern `<subject>---to-<action>`; the stable automation ID is stored in the TOML `id` field.
 
 ## Inputs to Collect (ask only if missing)
 
 - Prefer the following four fields up front to avoid confusion:
   - `id`, `kind`, `status`, `rrule` (when `kind = "cron"`)
 
-- `id` (folder name under `~/.codex/automations/`)
+- `id` (stable automation ID stored in TOML; do not use it as the directory name)
 - `name`
 - `kind` (`cron` or other supported kind already used in the user’s automations)
 - `prompt` (keep short; prefer delegating procedural detail to another skill)
@@ -24,7 +24,7 @@ Use this skill to create, update, or troubleshoot Codex automations stored as TO
 ## Workflow
 
 1. Locate a baseline automation to copy (often the closest existing automation).
-2. Create or update `~/.codex/automations/<id>/automation.toml`.
+2. Create or update `~/.codex/automations/<task-name>/automation.toml`, keeping the directory name in the scheduled-task naming form and preserving the TOML `id` field for existing automations.
 3. Keep the automation prompt minimal and non-redundant:
    - Prefer referencing existing repo skills/instructions instead of duplicating long step lists.
 4. Validate formatting and parseability:
@@ -59,7 +59,7 @@ except Exception as e:
 path = pathlib.Path.home()/".codex/automations"/sys.argv[1]/"automation.toml"
 tomllib.loads(path.read_bytes())
 print("OK", path)
-PY <automation-id>
+PY <task-name-directory>
 ```
 
 If Python is not available, fall back to a strict visual check and compare structure to a known-good existing automation TOML.

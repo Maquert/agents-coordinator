@@ -5,7 +5,13 @@ description: Create or simplify scheduled routines by separating reusable workfl
 
 # Routine Creator
 
-Use this skill when creating a routine or improving an existing routine and its shared command/skill references.
+Use this skill when creating a routine or improving an existing routine and its shared command/skill references. Follow `~/.agents/routines/README.md` for the canonical source and platform-link conventions.
+
+## Naming conventions
+
+- Routine names use `<subject>--<action-as-a-noun>`. Scheduled-task and automation display names use `<subject>---to-<action>`. They follow related patterns but do not have to share the same ending; choose the task suffix to describe what the scheduled task does.
+- For a routine ending in `--next-tactic-completion`, the corresponding Claude and Codex task names end in `---to-complete-next-tactic`. For example, `ecelyo--next-tactic-completion` maps to the task name `ecelyo---to-complete-next-tactic`.
+- Set Claude task frontmatter `name` and Codex automation `name` to the scheduled-task form. Name Claude task directories and Codex automation directories with that same human-readable form. Preserve the Claude schedule and Codex automation ID and metadata.
 
 ## Procedure
 
@@ -20,6 +26,7 @@ Use this skill when creating a routine or improving an existing routine and its 
 5. Create or update the routine with only the minimum specifics needed to bind it to its scope. Generic resources must use terms such as system ID, project name, workspace, worktree, and target system, not a particular product's values.
 6. Update commands and skills with the provided reusable workflow. Avoid duplicate competing rules; make precedence and handoff explicit. Preserve safety, access, validation, ownership, and closeout requirements.
 7. Verify the resulting routine starts with Context, contains the necessary specifics, and has no misplaced generic workflow. Verify the command and skill contain no leaked product-specific IDs or paths. Report files changed and any unresolved placement decision.
+8. Keep the complete routine under `~/.agents/routines/<slug>/SKILL.md`. For Claude, create or update a real local scheduled-task prompt at `~/.claude/scheduled-tasks/<task-name>/SKILL.md` that references the canonical routine; do not symlink this folder. For Codex, keep the automation directory and visible `name` in the scheduled-task form, update the prompt to reference the canonical routine, and preserve the stable `id` field and all other metadata. For Antigravity, update the existing sidecar prompt to reference the canonical routine and preserve its schedule, restart policy, display name, and other settings. Update a matching `~/.agents/gemini/config/sidecars/` copy when present. If the owner wants the routine active only in Antigravity, do not create Claude or Codex scheduled tasks for it. If the Codex app cannot find an entry, stop and report the registration blocker; do not edit the automation file as a workaround. Ask before replacing or deleting existing routines, and report unmatched routines/automations.
 
 ## Output quality
 
