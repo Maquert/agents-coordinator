@@ -38,6 +38,17 @@ Satellite; an arbitrary elevated or cloud runtime is not sufficient. If the auth
 cannot be verified or is denied, stop and report the runtime or permission gate before claiming,
 editing, or updating the task.
 
+A user's explicit confirmation that the current session is attached to the Mac running Satellite
+is valid route evidence for that session. Record that confirmation as the evidence source and do not
+ask for host-runtime proof again unless the session or route changes. A Satellite service found by
+Bonjour does not by itself prove where the browse command ran.
+
+When Bonjour reports the same service instance on multiple interface indices, count it as one
+instance and report the indices as separate advertisements. Do not call the discovery ambiguous
+solely because those rows repeat the same instance name. If resolution shows the same name pointing
+to distinct service targets, treat those as distinct instances and resolve which Satellite is
+intended before connecting.
+
 Whenever communicating with the human during execution—including clarification, progress, review,
 blocker, or closeout messages—also load and use `task-manager-assistant`. Every such message must
 identify the task by title and ID plus its project and tactic names and IDs, include direct artifact
