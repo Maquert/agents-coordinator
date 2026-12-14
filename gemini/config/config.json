@@ -10,10 +10,6 @@
       "projectId": "e5e62007-3272-40a2-b61c-c9e278cadd58",
       "schemaVersion": 1
     },
-    "papiplan-complete-tactic": {
-      "enabled": false,
-      "projectId": "964e8a66-5d0e-41cc-af46-f7de52cb4fd5"
-    },
     "swarm/swarm_board": {
       "projectId": "5a284807-3f2a-47a6-9acd-0e3a2309fcf3",
       "resolvedPermissions": {},
