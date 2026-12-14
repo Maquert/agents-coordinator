@@ -21,12 +21,6 @@ Use this skill to create, update, or troubleshoot Codex automations stored as TO
 - `rrule` (when `kind = "cron"`)
 - `model`, `reasoning_effort`, `execution_environment`, `cwds`
 
-## Find and verify by name
-
-- Use the `name` field in `automation.toml` as the human-facing lookup key. The directory is keyed by stable automation ID and is not the task name.
-- Maintain the name-to-ID mapping in `~/.codex/automations/README.md` whenever an automation is created, removed, or renamed.
-- Run `python3 ~/.agents/skills/automation-creator/scripts/verify_automations.py` to check that each indexed name, ID directory, TOML `id`, and canonical routine reference agree, and that no automation directory is unindexed.
-
 ## Workflow
 
 1. Locate a baseline automation to copy (often the closest existing automation).
