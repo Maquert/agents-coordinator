@@ -1,24 +1,35 @@
 Use the [task-executor skill](/Users/mhjaso/.agents/skills/task-executor/SKILL.md) in
 `batch-task-execution` mode and follow its execution and closeout instructions. This command is
 intended for scheduled tasks and routines.
-Use `ecelyo-methodology` for tactic selection and sequencing, and `ecelyo-satellite` for
-Ecelyo connectivity (using cached `ECELYO_SERVER_IP` or Bonjour discovery when needed), live reads, and task-state updates.
+Use `ecelyo-methodology` for tactic selection and sequencing, and `ecelyo-satellite` for all
+Satellite connectivity, authentication, MCP reads, and task-state updates. Follow its runtime and
+LAN preflight exactly.
+
+## Satellite access preflight
+
+Before each scheduled run, perform all Satellite discovery, connectivity, Keychain, MCP, read, and
+write operations through the authorized Mac-host command context outside the restricted sandbox.
+When the command runner offers its documented host-network approval flow, request it for the
+read-only Bonjour browse and proceed only after the runner confirms Mac-host execution and Bonjour
+resolves exactly one distinct `_ecelyo._tcp.local.` service instance. Do not treat `localhost`, a
+macOS hostname, a `/Users` path, an IP cache, or shell availability as proof of the route.
+
+Resolve the unique instance with `dns-sd -L`, then its advertised hostname with `dns-sd -G v4`;
+use only the current Bonjour-resolved endpoint for this run. Never use or persist
+`ECELYO_SERVER_IP`, guess `localhost`, or put a token in an environment variable. Read the
+canonical Keychain item and use the Keychain-backed authenticated request helper in the
+`ecelyo-satellite` skill. Verify the health endpoint, initialize the MCP session, list MCP tools,
+and use MCP operations for all Ecelyo entity reads and writes. If host access, discovery, Keychain
+authentication, or the MCP handshake fails, stop before task selection and report the exact gate;
+never fall back to sandbox networking, cached addresses, REST, a browser, or UI automation.
 
 ## Selection contract
 
 Select exactly one active tactic before starting work:
 
-1. Use the cached `ECELYO_SERVER_IP` environment variable if available and reachable. If unset or
-   unreachable, discover Ecelyo Satellite through Bonjour under `_ecelyo._tcp.local.` (deduplicating
-   repeated interface announcements by advertised instance name; stopping if there is no instance or
-   more than one distinct instance; never silently choosing a server or falling back to `localhost`),
-   and cache the resolved IP in `ECELYO_SERVER_IP`.
-2. When resolving via Bonjour, resolve the selected instance with `dns-sd -L`, resolve its advertised
-   hostname with `dns-sd -G v4`, and use the resolved non-loopback address and advertised port. Require
-   `ECELYO_SERVER_TOKEN` and send it only as `Authorization: Bearer ...`; never print or persist it.
-3. Verify `GET /` succeeds, then read `GET /systems` and `GET /tasks/priority`. Use the active
-   system unless the user explicitly supplied a system or project filter. If there is no unique
-   active system, stop and ask for the intended scope.
+1. Read the active system and task priority through the authenticated MCP connection. Use the active
+   system unless the user explicitly supplied a system or project filter. If there is no unique active
+   system, stop and ask for the intended scope.
 4. Read the version-scoped tactic candidates from Ecelyo's `GET /tactics/by-version` endpoint
    and, when using the MPC integration, from `list_tactics_by_version`. Treat the results from
    either source as authoritative candidates; do not discard a tactic merely because its status
