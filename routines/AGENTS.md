@@ -9,7 +9,7 @@
   - `cartenario--next-tactic-completion`
   - `ecelyo--next-tactic-completion`
   - `papiplan--next-tactic-completion`
-- The active Antigravity-only maintenance routine is `ecelyo--tactic-maintenance`.
+- The active Antigravity-only maintenance routines are `ecelyo--tactic-maintenance` and `cartenario--tactic-maintenance`.
 - Scheduled-task and automation display names use `<subject>---<to-action>`, for example `ecelyo---to-complete-next-tactic`.
 - Codex automation folders use the human-readable task name in the `<subject>---to-<action>` form. Preserve the stable automation ID in the `id` field inside `automation.toml`; do not use it as the folder name.
 - Claude local scheduled-task prompt files live at `~/.claude/scheduled-tasks/<task-name>/SKILL.md`. Name the directory and frontmatter `name` with the scheduled-task naming form `<subject>---to-<action>`, for example `ecelyo---to-complete-next-tactic`.
