@@ -18,6 +18,13 @@ Use this skill when the user provides a job offer through the web and asks to ev
 - Read the nearest `AGENTS.md` before writing. Preserve existing files and conventions.
 - If the company folder does not exist, create it only when the company can be identified unambiguously. If several folders or CVs could be the target, ask before editing.
 
+## Salary cutoff
+
+- Before creating a company folder, CV, or cover letter, check the offer's published salary ceiling. The user's minimum threshold is **€75,000 gross per year**. If the published maximum annual base salary is below this threshold, record the company, role, source URL, salary ceiling, and discard reason in the existing candidate-tracking records, then mark the opportunity as discarded. Do not create a local company folder, company-specific CV, or cover letter for that offer.
+- If salary is undisclosed, described only as flexible, or has no stated maximum, do not assume it is below the threshold and do not auto-discard it; record salary as unknown and continue the normal offer review.
+- Normalize non-annual or non-euro amounts to gross annual euros using a reliable current exchange rate when needed. If the published figure does not make clear whether it is base salary or total compensation, state the ambiguity and ask before discarding.
+- Use the existing Google Sheets tracker through its web interface and the correct Ecelyo system-of-record record for tracking updates. Do not create local offer files as a substitute.
+
 ## Current CV rule
 
 “Current CV” means the ATS CV already stored in the selected company folder, never the generic CV in the central `CV` folder. Find the ATS Markdown CV first, using filenames containing `ATS` or the folder's company-specific ATS convention.
