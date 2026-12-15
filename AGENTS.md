@@ -215,6 +215,7 @@ When a tactic reaches its completed (`finished`) state, include a Markdown table
 - For UI work, start with the narrowest dedicated screenshot or snapshot contract that covers the changed surface; only widen to broader screenshot suites after the focused path is missing or proves insufficient.
 - Mock implementations and debug-only code must never ship in release builds; guard them under the `DEBUG` compiler flag and keep release codepaths free of mock/debug-only dependencies.
 - By default, petitions for this `~/.agents` project must be committed on `main` and pushed to `origin` unless the user explicitly says otherwise.
+- Any change to `skills/job-match/SKILL.md` must always be committed and pushed to `origin/main` in the same work session unless the user explicitly says otherwise. Verify both the local commit and the remote update; do not leave a job-match skill change uncommitted or unpushed.
 - When the user says `Commit the changes` or `Comit the changes`, interpret it as: group related changes, choose one commit message per group, stage each group, create local git commits, and push them to `origin/main` for this project unless the user explicitly says otherwise.
 - If a pull request is updated after its related task was already marked finished, the agent must move that task back to `in progress`.
 - Do not ask the user to review a draft pull request. When user review is needed, the agent must mark the pull request ready for review first or create it as a non-draft pull request.
