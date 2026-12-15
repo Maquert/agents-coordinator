@@ -66,6 +66,16 @@ what was added. If criteria or other details are materially ambiguous, ask a tar
 a proposed default while continuing safe, reversible investigation; pause only when the ambiguity
 is a real scope, permission, or irreversible-action gate.
 
+### Questions for the human
+
+Whenever asking the human to choose, clarify, approve, or provide information, state the recommended
+answer or option and give a brief reason. If asking more than one question, number them in order.
+Prefer asking the highest-impact question first and wait for its answer before asking the next when
+that answer could resolve, change, or make a later question unnecessary. Ask multiple questions in
+one message only when their answers are independent and asking sequentially would add avoidable
+delay; number each question and include a recommendation for each. Keep recommendations explicit,
+including for permission requests, while leaving the decision with the human.
+
 ## Parent-task prerequisite
 
 Before claiming or starting a task, inspect its `parentIds` and read each parent through MCP `get_task`. A task with no parents is eligible under this gate. If it has parents, every parent must have state `finished` before the child may be claimed or work may begin. If any parent is unfinished, blocked, missing, or its state cannot be verified, do not claim or reassign the child, set it to `wip`, create its worktree, or begin implementation; choose another ready task or wait for the prerequisite to finish. Recheck this gate immediately before claiming so a stale task listing cannot bypass it.
@@ -320,6 +330,7 @@ request short but explicit:
 Permission: <exact capability, command, service, or path>
 Why: <purpose and expected result>
 Scope: <data/system affected and whether it is reversible>
+Recommendation: <recommended choice and brief reason>
 Decision: approve this scope, approve a narrower alternative, reroute to <suggested option>, or deny
 ```
 
