@@ -37,6 +37,10 @@
   Ecelyo's native Streamable HTTP endpoint (`POST /mcp`); follow the `ecelyo-satellite` skill for
   session/version headers and the `satellite_request` fallback. MCP request responses are direct;
   `/mutations` polling applies only to asynchronous REST mutation routes.
+- When the runtime is unknown and the command runner offers its documented host-network approval
+  route, read-only Bonjour discovery for `_ecelyo._tcp.local.` is authorized by default to verify
+  access to the Mac running Satellite. Use that route for discovery only; continue to require
+  ordinary authorization for other elevated commands, network access, and task mutations.
 - Bonjour discovery identifies the live Satellite endpoint, not the intended Ecelyo system. Its
   advertised TXT `sys_id` refers to whichever system is currently active on that server; never use
   it as the target selector. After connecting, call MCP `list_systems`, match the exact target
