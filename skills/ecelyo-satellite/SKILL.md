@@ -80,9 +80,11 @@ substitute for the later health check and MCP handshake.
 ## macOS Constraint
 
 Ecelyo Satellite is **macOS-only** and advertises its address on the LAN. Do not use
-`ECELYO_SERVER_IP` or another persisted host/IP cache. Resolve exactly one advertised service with
-Bonjour for the current workflow, keep the verified host and port only in the current shell, and
-discard that endpoint when the workflow ends.
+`ECELYO_SERVER_IP` or a host/IP cache persisted to disk. If this agent session already has a
+previously verified Satellite endpoint, try it first with a read-only reachability check and reuse
+it while it responds. If it fails, discard it and resolve exactly one advertised service with
+Bonjour. Keep verified host and port only in current-session memory/current shell; do not write them
+to files or other persistent caches.
 
 Authenticated endpoints use one canonical generic-password item in the macOS Keychain:
 
@@ -134,7 +136,10 @@ rtk /usr/bin/security find-generic-password -s com.ecelyo.local-server -a server
 
 Ecelyo Satellite instances advertise their presence on the local network via Multicast DNS (mDNS) / Bonjour under service type `_ecelyo._tcp.local.` (port 8080).
 
-- **Per-workflow discovery**: Run discovery before constructing the Satellite base URL for each workflow; do not reuse a persisted IP or host cache.
+- **Reuse before rediscovery**: Reuse a previously verified endpoint available in the current agent
+  session, checking it with `GET /` before relying on it. If no such endpoint is available or the
+  check fails, run Bonjour discovery. Do not rediscover solely to reconfirm an endpoint that still
+  responds, and do not persist host/IP data to disk.
 - **Resolution flow**: browse `_ecelyo._tcp.local.`, resolve exactly one service with `dns-sd -L`,
   then resolve its advertised hostname with `dns-sd -G v4` to obtain the current IP and port. Keep the resulting host and port only in a current-shell `SATELLITE_BASE_URL` value.
 - Bonjour discovers the live Satellite endpoint only. Its TXT `sys_id` identifies whichever
@@ -163,11 +168,15 @@ stdio bridge or describe a direct REST request as an MCP call.
 
 First contact has distinct checkpoints:
 
-1. Resolve exactly one Bonjour service for this workflow and set the current-shell
-   `SATELLITE_BASE_URL` to its verified host and advertised port. If the user explicitly supplies a
-   current address, it may be checked for this workflow only; never persist it as a cache.
-2. Send unauthenticated `GET $SATELLITE_BASE_URL/`. A successful response verifies base HTTP
-   reachability only; it does not verify MCP or authentication.
+1. If this agent session has a previously verified `SATELLITE_BASE_URL`, check it with unauthenticated
+   `GET $SATELLITE_BASE_URL/` and reuse it if reachable. Otherwise, resolve exactly one Bonjour
+   service and set the current-shell `SATELLITE_BASE_URL` to its verified host and advertised port.
+   If a restricted check fails, retry that same read-only check through the approved host-network
+   route; if it still fails, discard the endpoint and rediscover with Bonjour. If the user explicitly
+   supplies a current address, check it the same way. Keep the endpoint in current-session
+   memory/current shell only; never persist it.
+2. A successful `GET /` verifies base HTTP reachability only; it does not verify MCP or
+   authentication. Do not repeatedly retry an endpoint that failed from the approved host context.
 3. After verifying the intended host, initialize through the registered MCP client or send the
    normative `POST /mcp` request with the authenticated helper. Satellite implements Streamable
    HTTP natively: a JSON-RPC request receives its MCP response directly, and `initialize` returns
@@ -252,7 +261,8 @@ tools for Ecelyo entity reads and writes.
 
 System selection is separate from Bonjour discovery. The Bonjour instance name describes the
 service/host and its `sys_id` is the system announced by that service; neither is necessarily the
-requested system. Call MCP `list_systems`, match the requested system by exact ID, and pass that ID
+requested system. Reuse an exact system ID already verified for the intended target in this agent
+session. Otherwise call MCP `list_systems`, match the requested system by exact ID, and pass that ID
 explicitly to subsequent MCP tools. Use the system name returned by `list_systems` as authoritative.
 
 ## Connectivity Troubleshooting
@@ -300,12 +310,15 @@ verify `GET /` at the matching bracketed loopback URL (for example `http://[::1]
 
 Before reading or changing system-scoped Ecelyo data, establish the exact target `systemId`:
 
-1. Use the exact ID explicitly supplied by the user or applicable workspace/project instructions.
-2. If neither supplies it, call MCP `list_systems` for discovery and resolve the intended system
-   from reliable task context. Match the exact ID; do not substitute the Bonjour TXT `sys_id`, the
-   active system, or a name-only near match.
-3. If the intended system still cannot be identified confidently, ask the user for its system ID
-   before continuing with target-specific reads or writes.
+1. Reuse an exact system ID already verified in the current agent session for this work, or use the
+   exact ID explicitly supplied by the user or applicable workspace/project instructions. Do not
+   repeat `list_systems` just to rediscover an ID already established for this same target.
+2. If no exact ID is available, call MCP `list_systems` and resolve the intended system from reliable
+   task context. Match the exact ID; do not substitute the Bonjour TXT `sys_id`, the active system,
+   or a name-only near match.
+3. If a cached/supplied ID is rejected, returns no record, or conflicts with returned system
+   identity, refresh the relevant list and verify the exact ID before continuing. If the intended
+   system still cannot be identified confidently, ask the user before target-specific operations.
 
 For every MCP tool that accepts `systemId`, pass the verified exact ID explicitly, including
 `list_projects`, `list_tactics`, and `list_tasks`. Never omit it to use the active-system default.
@@ -314,6 +327,13 @@ exact entity ID, verify the returned `systemId` against the intended ID, and do 
 from another system. Do not invent unsupported parameters or use a REST route to bypass the MCP
 contract. An inactive system remains addressable; its inactive status is not a reason to change
 targets.
+
+Reuse previously returned project, tactic, and task IDs from the current agent session to avoid
+repeating list/search calls solely to recover known identifiers. Treat cached IDs as locators, not
+cached task data: records and states can change while the agent is working. Read the current record
+before making decisions or mutations. If an ID lookup fails, returns a different entity/system, or
+conflicts with the current task context, refresh the relevant list/search and verify the intended
+record before proceeding. Keep this cache in current-session memory only; do not persist it to disk.
 
 When a registered system's iCloud data is still downloading, honor the app's documented
 asynchronous fetch behavior and six-second limit; report retryable pending data separately from an
@@ -355,10 +375,13 @@ the result **not yet tested from the host context**.
 
 ## Quick Start
 
-1. Discover exactly one server via Bonjour and construct a current-shell `SATELLITE_BASE_URL`.
-2. Check base HTTP reachability with unauthenticated `GET /`. If the restricted command fails,
+1. Reuse a previously verified current-session endpoint first and check it with unauthenticated
+   `GET /`. If it is unavailable or fails, discover exactly one server via Bonjour and construct a
+   current-shell `SATELLITE_BASE_URL`.
+2. If the restricted reachability command fails,
    repeat that exact read-only probe with `require_escalated`; do not label Satellite offline before
-   an approved host-context attempt.
+   an approved host-context attempt. If a previously verified endpoint still fails from the
+   approved host context, discard it and perform Bonjour discovery.
 3. Use the Keychain-backed `satellite_request` helper for authenticated MCP traffic to
    `POST $SATELLITE_BASE_URL/mcp`.
 4. Complete `initialize`, `notifications/initialized`, and `tools/list`, preserving the returned
@@ -366,10 +389,10 @@ the result **not yet tested from the host context**.
    and client responses return an empty HTTP `202`; `DELETE /mcp` returns `204`. Do not poll
    `/mutations` for MCP responses.
 5. Before task selection, establish the target system ID using **Required target-system selection**.
-   Call `list_systems` to verify the exact ID when needed, then always pass that explicit ID to
-   `list_projects`, `list_tactics`, and `list_tasks`. If the ID is unknown and cannot be resolved
-   reliably from task context, ask the user before continuing. Use Ecelyo's priority order when
-   selecting work.
+   Reuse a previously verified exact ID when available; call `list_systems` if it is unknown or
+   rejected. Always pass the explicit ID to `list_projects`, `list_tactics`, and `list_tasks`. If the
+   ID cannot be resolved reliably from task context, ask the user before continuing. Use Ecelyo's
+   priority order when selecting work.
 6. Read or change records through the corresponding MCP tools (`get_task`, `create_task`,
    `update_task`, and others). Use direct REST routes only under the explicit fallback rules below.
 
