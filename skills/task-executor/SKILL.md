@@ -9,6 +9,31 @@ This is the canonical execution skill for one Ecelyo task per run. Ecelyo is the
 select, claim, update, and close work through the live server. Do not create local task records,
 lock files, or mirrored workflow state.
 
+## Execution context table
+
+Immediately after reading this skill, display this two-column context table. Fill in values already
+known and use `Pending` for values that require the normal setup and verification steps below:
+
+| Field | Value |
+| --- | --- |
+| System name | Pending |
+| Start time | `<local date and time with timezone, recorded when this skill is first read>` |
+| Model name and effort | Pending |
+| System id | Pending |
+| Ecelyo server IP | Pending |
+| Trigger | Pending |
+
+Record `Start time` immediately, using the local date and time when the skill was first read. Fill
+each other remaining value as it becomes available during pre-execution setup. Use the exact target
+system name and ID verified for this work, the numeric IP of the currently verified Satellite
+endpoint, the model and effort reported by the runtime, and the initiating source (such as a user
+prompt, automation, scheduled task, or resumed thread). Never infer an unavailable value; use
+`Unavailable — <brief reason>` if setup cannot establish it. Complete the table before the task first
+enters `wip` or any implementation begins, whichever happens first. From that point onward, treat it
+as a fixed context snapshot: do not update or repost it during task execution, even if later
+information changes. Use current verified information for subsequent decisions and operations. Keep
+this separate from task identification, progress, and closeout tables.
+
 ## Ecelyo connection and transport
 
 Load `ecelyo-satellite` and `ecelyo-methodology` before reading, selecting, or changing task state.
