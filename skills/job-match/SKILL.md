@@ -9,6 +9,13 @@ metadata:
 
 Use this skill when the user provides a job offer through the web and asks to evaluate the fit, update a CV, tailor a cover letter, or do all three.
 
+## Root CV protection and company comparisons
+
+- Treat all root CVs, including ATS, complete, translated and PDF versions, as read-only baselines. Never edit, rename, regenerate or overwrite them as part of tailoring. If the user requests changes to the root CV, explain the proposed differences in chat and leave the root files unchanged.
+- Create or update only the relevant unsent company CV from the root ATS baseline. Preserve submitted company CVs as historical records.
+- For every proposed company CV, compare it with the root ATS CV used as the baseline. Report the differences to the user in the conversation and save them in the company analysis. Identify changes to the headline, summary, skills and experience, including additions, removals and changed emphasis. Explain why each meaningful change matches the offer and cite the supporting experience. State when a section is unchanged.
+- For iOS roles, foreground iOS engineering while retaining relevant product ownership, architecture and Staff-level leadership. For non-mobile roles, reduce repeated mobile wording and lead with transferable product and technical scope. Include peripheral tools only when the offer names them and experience is confirmed. Keep the tailored ATS CV within two pages.
+
 ## Scope and source of truth
 
 - The job offer is the primary input. Use the supplied URL or open web page; if it is not supplied, ask for it.
