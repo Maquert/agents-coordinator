@@ -21,13 +21,18 @@ known and use `Pending` for values that require the normal setup and verificatio
 | Model name and effort | Pending |
 | System id | Pending |
 | Ecelyo server IP | Pending |
+| Branch | Pending |
+| Worktree | Pending |
 | Trigger | Pending |
 
 Record `Start time` immediately, using the local date and time when the skill was first read. Fill
 each other remaining value as it becomes available during pre-execution setup. Use the exact target
 system name and ID verified for this work, the numeric IP of the currently verified Satellite
 endpoint, the model and effort reported by the runtime, and the initiating source (such as a user
-prompt, automation, scheduled task, or resumed thread). Never infer an unavailable value; use
+prompt, automation, scheduled task, or resumed thread). Include the planned branch and worktree
+names during setup. They must match exactly, using the worktree directory basename. Verify the
+names against the assigned branch and existing worktrees before claiming. Use `N/A — <reason>` when
+no branch or worktree is needed. Never infer an unavailable value; use
 `Unavailable — <brief reason>` if setup cannot establish it. Complete the table before the task first
 enters `wip` or any implementation begins, whichever happens first. From that point onward, treat it
 as a fixed context snapshot: do not update or repost it during task execution, even if later
@@ -447,14 +452,16 @@ Before merging, classify the actual diff rather than relying only on file extens
   version-only exception, apply the normal project test gate before merging.
 
 1. Confirm the destination project is not archived, the tactic is neither archived nor `accomplished`, and the task fits the tactic goal. A derived `finished` tactic is eligible for aligned new work and does not need manual reopening.
-2. Resolve the assigned canonical branch slug and use a dedicated non-main worktree. As soon as
-   execution starts, rename that newly created or assigned worktree to
-   `<system>_<project>_<tactic>`: lowercase each Ecelyo name, replace every run of non-alphanumeric
-   characters with a single underscore, trim leading and trailing underscores, and join the three
-   normalized names with underscores. Inspect existing worktrees before renaming. If the resulting
-   name already exists, append `_2`, then `_3`, and so on until it is unique; rename only the new
-   or current worktree and do not move, rename, or otherwise modify the pre-existing colliding
-   worktree. Verify the final worktree path before continuing.
+2. Resolve the assigned canonical branch slug and use a dedicated non-main worktree. The canonical
+   name is `<system>_<project>_<tactic>`: lowercase each Ecelyo name, replace every run of
+   non-alphanumeric characters with a single underscore, trim leading and trailing underscores, and
+   join the three normalized names with underscores. Use the same name for the branch and the
+   worktree directory basename. Inspect existing branches and worktrees during setup. If either
+   name collides with an unrelated branch or worktree, append `_2`, then `_3`, and so on to both
+   names until they are available. Leave existing worktrees and branches untouched. Rename only
+   the dedicated worktree and its task branch if needed, and verify that the checked-out branch
+   matches the directory basename before implementation. If the name changed, update the task's
+   `branch` field in Ecelyo and read it back to verify the assignment.
 3. Read only the named source, tests, scripts, and specifications needed for the task.
 4. Implement within scope and preserve unrelated user changes.
 5. Run the narrowest sufficient validation first, then the required project gate.
