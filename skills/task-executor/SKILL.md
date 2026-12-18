@@ -131,6 +131,10 @@ conversation scheme and the actual identifier for this conversation, such as
   an Ecelyo app-navigation URL, task URL, pull-request URL, or generic home page.
 - Set the real `deeplinkUrl` in the same Ecelyo MCP `update_task` call that moves the task to
   `wip`, together with `agentTechnology`. Never set `wip` first and attach an unverified link later.
+- Set `agentTechnology` to the active model name, version, and reasoning effort in the format
+  `<model> <version> (<effort>)`, for example `sonnet 5.5 (medium)`. Use runtime-reported values.
+  If a value is unavailable, mark it `unknown` rather than guessing. Continue using the agent's
+  platform name for GitHub labels and branch prefixes according to their existing rules.
 - Immediately reread the task through MCP `get_task` and verify that the persisted `deeplinkUrl` exactly matches
   the current conversation's real URL. If it is missing, malformed, or points elsewhere, stop
   before editing or executing the task and report the synchronization problem.
@@ -331,12 +335,12 @@ Before editing, update the selected task in one request using the real conversat
 {
   "state": "wip",
   "deeplinkUrl": "<actual-live-conversation-url>",
-  "agentTechnology": "Antigravity"
+  "agentTechnology": "sonnet 5.5 (medium)"
 }
 ```
 
 `<actual-live-conversation-url>` is documentation notation only and must never be sent literally.
-Use the actual agent identity and conversation URL obtained from the active platform. Never
+Use the actual model details and conversation URL obtained from the active platform. Never
 substitute an app-navigation URL or another made-up value.
 
 ## Execution
