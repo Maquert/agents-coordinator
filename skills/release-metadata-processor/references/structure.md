@@ -19,7 +19,7 @@ release-metadata/
     │   │       ├── {iPhone,iPhoneDuo,iPad}/{raw,marketing}/*.png
     │   │       └── upload-manifest.json
     │   ├── TestFlight/WhatToTest.en-US.txt
-    │   └── product-page/
+    │   └── ProductPage/
     └── macOS/
         ├── RELEASE_NOTES.md
         ├── <locale>/
@@ -38,7 +38,7 @@ The `<locale>/` entries are dynamic. `en-US` is always required; replace `<local
 Everything that changes with a release lives under `versions/<version>/<platform>/`. A few details do not, and the project's `release-metadata/README.md` says which:
 
 - `release-metadata/README.md` — the index: layout, locale coverage and gates, ownership, validation commands. Keep it at the root; it is not part of any version.
-- `release-metadata/app/` (optional) — version-independent, app-level material that is not re-authored per release: for example app compliance and legal metadata, App Review information and release settings, tone/claim reviews, and the TestFlight *Beta App Description* (`app/<locale>/beta-app-description.md`; it is app-level, not per build). Cartenario uses this directory. Ecelyo keeps its shared compliance documents in `iOS/product-page/` instead; follow whichever the project README documents and do not duplicate a document in both places.
+- `release-metadata/app/` (optional) — version-independent, app-level material that is not re-authored per release: for example app compliance and legal metadata, App Review information and release settings, tone/claim reviews, and the TestFlight *Beta App Description* (`app/<locale>/beta-app-description.md`; it is app-level, not per build). Cartenario uses this directory. Ecelyo keeps its shared compliance documents in `iOS/ProductPage/` instead; follow whichever the project README documents and do not duplicate a document in both places.
 - Files that tools require elsewhere stay where the tool expects them, for example Xcode Cloud's repository-root `TestFlight/WhatToTest.<locale>.txt` when the Xcode project references it. Validate that such a file matches its versioned source instead of moving it.
 
 Never put version-specific notes, locale fields, or screenshots in these outside locations, and never recreate legacy root folders (`release-metadata/<locale>/`, `release-metadata/product-page/`, `release-metadata/screenshots/`). A validator should fail if they reappear.
@@ -62,7 +62,7 @@ The tree above is Ecelyo's. A project may legitimately vary it as long as its RE
 | `<locale>/keywords.md` | Store keyword field | One file per supported platform locale |
 | `TestFlight/WhatToTest.en-US.txt` | English tester guidance for the native TestFlight launch screen | One file per platform (or the repository-root copy a tool requires, kept identical) |
 | `release-metadata/app/` | Version-independent app-level documents (compliance, review settings, beta app description) | Shared by both platforms |
-| `product-page/` | Store listing creative, evidence, and supporting documents | One directory per platform |
+| `iOS/ProductPage/`, `macOS/product-page/` | Store listing creative, evidence, and supporting documents | One directory per platform |
 | `<locale>/screenshots/*/raw/` | Captured source screenshots | One device class per directory |
 | `<locale>/screenshots/*/marketing/` | Composed promotional screenshots | Mirrors the matching raw tree |
 | `<locale>/screenshots/upload-manifest.json` | Explicit upload selection and order | One manifest per platform locale |
@@ -88,7 +88,7 @@ The tree above is Ecelyo's. A project may legitimately vary it as long as its RE
 
 - Keep Mac screenshots under `<locale>/screenshots/macOS/{raw,marketing}/`.
 - Keep Mac product-page documents in `macOS/product-page/`. Apple does not use the iOS header/search-results canvas for the Mac listing, so do not copy those iOS assets into the Mac package.
-- The Mac README may link to shared evidence stored in `iOS/product-page/`; do not duplicate shared compliance or review documents.
+- The Mac README may link to shared evidence stored in `iOS/ProductPage/`; do not duplicate shared compliance or review documents.
 
 ## Structural invariants
 
@@ -98,3 +98,5 @@ The tree above is Ecelyo's. A project may legitimately vary it as long as its RE
 - Versioned files must not be replaced by a shared root asset or a cross-platform symlink.
 - A partial preliminary package is not evidence that a release is ready. Missing product-page assets, screenshots, manifests, or platform notes remain explicit work.
 - Historical packages can be thinner than the current complete shape. Preserve their historical contents; apply the current structure to new or actively prepared packages unless the project contract says otherwise.
+
+New iOS packages use `ProductPage/` for the header, localized search-results canvases and hero sources. Historical `product-page/` packages may retain their original paths.
