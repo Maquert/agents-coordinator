@@ -130,11 +130,14 @@ conversation scheme and the actual identifier for this conversation, such as
   not invent IDs, use placeholders, guess a URL, reuse another conversation's link, or substitute
   an Ecelyo app-navigation URL, task URL, pull-request URL, or generic home page.
 - Set the real `deeplinkUrl` in the same Ecelyo MCP `update_task` call that moves the task to
-  `wip`, together with `agentTechnology`. Never set `wip` first and attach an unverified link later.
+  `wip`, together with `agentTechnology` when runtime model details are available. Never set `wip`
+  first and attach an unverified link later.
 - Set `agentTechnology` to the active model name, version, and reasoning effort in the format
   `<model> <version> (<effort>)`, for example `sonnet 5.5 (medium)`. Use runtime-reported values.
-  If a value is unavailable, mark it `unknown` rather than guessing. Continue using the agent's
-  platform name for GitHub labels and branch prefixes according to their existing rules.
+  Include only the components the runtime exposes. For example, use `sonnet 5.5` if effort is
+  unavailable or `sonnet (medium)` if the version is unavailable. Omit `agentTechnology` from the
+  update if no components are available. Continue using the agent's platform name for GitHub
+  labels and branch prefixes according to their existing rules.
 - Immediately reread the task through MCP `get_task` and verify that the persisted `deeplinkUrl` exactly matches
   the current conversation's real URL. If it is missing, malformed, or points elsewhere, stop
   before editing or executing the task and report the synchronization problem.
