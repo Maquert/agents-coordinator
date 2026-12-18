@@ -9,46 +9,26 @@ The current complete package shape is:
 ```text
 release-metadata/
 ├── README.md
-└── versions/
-    └── <version>/
-        ├── README.md
-        ├── iOS/
-        │   ├── RELEASE_NOTES.md
-        │   ├── <locale>/
-        │   │   ├── app-description.md
-        │   │   ├── keywords.md
-        │   │   ├── promotional-text.md
-        │   │   └── release-notes.md
-        │   │   └── … one directory for each supported store locale
-        │   ├── TestFlight/
-        │   │   └── WhatToTest.en-US.txt
-        │   ├── product-page/
-        │   │   ├── README.md
-        │   │   ├── header.png
-        │   │   ├── search-results-ios-en-US.png
-        │   │   ├── hero-source/
-        │   │   └── *.md
+└── versions/<version>/
+    ├── README.md
+    ├── iOS/
+    │   ├── RELEASE_NOTES.md
+    │   ├── <locale>/
+    │   │   ├── app-description.md, keywords.md, promotional-text.md, release-notes.md
+    │   │   └── screenshots/
+    │   │       ├── {iPhone,iPhoneDuo,iPad}/{raw,marketing}/*.png
+    │   │       └── upload-manifest.json
+    │   ├── TestFlight/WhatToTest.en-US.txt
+    │   └── product-page/
+    └── macOS/
+        ├── RELEASE_NOTES.md
+        ├── <locale>/
+        │   ├── app-description.md, keywords.md, promotional-text.md, release-notes.md
         │   └── screenshots/
-        │       ├── iPhone/{raw,marketing}/*.png
-        │       ├── iPhoneDuo/{raw,marketing}/*.png
-        │       ├── iPad/{raw,marketing}/*.png
+        │       ├── macOS/{raw,marketing}/*.png
         │       └── upload-manifest.json
-        └── macOS/
-            ├── RELEASE_NOTES.md
-            ├── <locale>/
-            │   ├── app-description.md
-            │   ├── keywords.md
-            │   ├── promotional-text.md
-            │   └── release-notes.md
-            │   └── … one directory for each supported store locale
-            ├── TestFlight/
-            │   └── WhatToTest.en-US.txt
-            ├── product-page/
-            │   ├── README.md
-            │   └── *.md
-            └── screenshots/
-                ├── macOS/{raw,marketing}/*.png
-                └── upload-manifest.json
+        ├── TestFlight/WhatToTest.en-US.txt
+        └── product-page/
 ```
 
 The `<locale>/` entries are dynamic. `en-US` is always required; replace `<locale>` with every additional language/locale supported by the project and its App Store listing. The current Ecelyo package happens to include `en-US` and `es-ES`, but those are examples of the current data, not a universal language set. The `*.md` entries are named documents, not a requirement to create empty placeholders. Add only fields and evidence required by the current release and store surface.
@@ -83,9 +63,9 @@ The tree above is Ecelyo's. A project may legitimately vary it as long as its RE
 | `TestFlight/WhatToTest.en-US.txt` | English tester guidance for the native TestFlight launch screen | One file per platform (or the repository-root copy a tool requires, kept identical) |
 | `release-metadata/app/` | Version-independent app-level documents (compliance, review settings, beta app description) | Shared by both platforms |
 | `product-page/` | Store listing creative, evidence, and supporting documents | One directory per platform |
-| `screenshots/*/raw/` | Captured source screenshots | One device class per directory |
-| `screenshots/*/marketing/` | Composed promotional screenshots | Mirrors the matching raw tree |
-| `screenshots/upload-manifest.json` | Explicit upload selection and order | One manifest per platform |
+| `<locale>/screenshots/*/raw/` | Captured source screenshots | One device class per directory |
+| `<locale>/screenshots/*/marketing/` | Composed promotional screenshots | Mirrors the matching raw tree |
+| `<locale>/screenshots/upload-manifest.json` | Explicit upload selection and order | One manifest per platform locale |
 
 ## Platform-specific rules
 
@@ -106,13 +86,13 @@ The tree above is Ecelyo's. A project may legitimately vary it as long as its RE
 
 ### macOS
 
-- Keep Mac screenshots under `screenshots/macOS/{raw,marketing}/`.
+- Keep Mac screenshots under `<locale>/screenshots/macOS/{raw,marketing}/`.
 - Keep Mac product-page documents in `macOS/product-page/`. Apple does not use the iOS header/search-results canvas for the Mac listing, so do not copy those iOS assets into the Mac package.
 - The Mac README may link to shared evidence stored in `iOS/product-page/`; do not duplicate shared compliance or review documents.
 
 ## Structural invariants
 
-- Every manifest path resolves from its own platform screenshot directory and points to a real file.
+- Every manifest path resolves from its own locale screenshot directory and points to a real file.
 - Raw and marketing variants use aligned filenames and numeric order.
 - Screenshots are generated and validated by the repository's capture/composition scripts; do not hand-edit them to disguise a broken render.
 - Versioned files must not be replaced by a shared root asset or a cross-platform symlink.
