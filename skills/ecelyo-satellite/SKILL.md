@@ -37,45 +37,24 @@ Use plain JSON when the payload is irregular, deeply nested, or needs to stay cl
 
 ## Runtime and LAN Access Preflight
 
-Before Bonjour discovery, local-address probes, MCP HTTP requests, or Keychain access, determine
-whether this agent session has a verified route to the Mac running Ecelyo Satellite.
+Determine whether the Satellite is reachable using the available, authorized network route.
+Knowing that Satellite runs on the same Mac is only an optimization that lets you use
+`localhost` instead of resolving a LAN address. It is not a prerequisite for discovery,
+public health checks, or connecting to a resolved endpoint. Do not require the user to
+prove which Mac runs the agent.
 
-- Use explicit current-session runtime metadata and documented tool capabilities to classify the
-  session as a local Mac runtime, a cloud/hosted runtime, or unknown. Do not infer that “Work” means
-  local work. A macOS kernel name, a `/Users/...` path, shell access, a `security` executable, or
-  the mere availability of a `require_escalated` option does not by itself prove that commands run
-  on the user's Mac or can reach its LAN.
-- Treat the agent's MCP tool inventory and its shell's LAN access as separate capabilities. A
-  registered Ecelyo Satellite MCP connection is a bridge only when its tool description identifies
-  Satellite and a read-only MCP operation actually succeeds. Its presence does not prove the shell
-  can reach the LAN. Conversely, a shell that can reach Satellite does not mean an Ecelyo MCP
-  connector is registered.
-- A cloud/hosted runtime may proceed only when an explicitly configured and documented bridge to
-  this Satellite is available and verified. Do not assume that elevating a command on a cloud host
-  connects it to the user's Mac.
-- A local Mac desktop runtime whose shell is sandboxed may use the documented host-network
-  permission flow. Treat that as a usable bridge only when the command runner confirms the approved
-  command ran in the Mac host context. If approval is rejected or the runtime cannot establish that
-  context, stop; do not switch to another shell, browser, or UI path to bypass the restriction.
-- If the session is explicitly cloud/hosted, stop before Bonjour, testing any IP or `localhost`, or
-  accessing the Keychain unless an explicitly configured and documented bridge is already available.
-- If runtime location is unknown, but the command runner supports the documented host-network
-  approval flow, do not stop solely because no Ecelyo MCP connector is registered or because runtime
-  metadata is inconclusive. Request one narrowly scoped, read-only Bonjour browse with
-  `require_escalated` to establish whether the command runs in the local Mac host context. Proceed
-  only if the runner confirms that host context and Bonjour resolves exactly one Satellite service;
-  then continue with the normal service resolution and health/MCP checks. If approval is rejected,
-  the runner cannot confirm host context, or discovery is ambiguous, stop without probing a guessed
-  IP, `localhost`, or the Keychain, and tell the user that this session could not verify the bridge.
-- If runtime is unknown and no such host-context approval flow is available, stop before Bonjour,
-  testing any IP or `localhost`, or accessing the Keychain. Tell the user clearly: “This session
-  cannot verify access to the LAN on the Mac running Ecelyo Satellite. Continue from a local Mac
-  runtime or provide an explicitly configured, authorized MCP/network bridge. This result does not
-  indicate whether Satellite is running.”
-
-Proceed to the normal discovery and authentication workflow only after the local Mac runtime or
-authorized bridge is verified. Runtime classification is a gate before connection attempts, not a
-substitute for the later health check and MCP handshake.
+- Reuse a current-session endpoint after a successful unauthenticated `GET /`. Otherwise
+  discover the advertised service with Bonjour, resolve its hostname and port, and check
+  `GET /` on that endpoint. Deduplicate advertisements for the same service across interfaces.
+- If a matching local Satellite listener is known or confirmed, you may check loopback on
+  its advertised port. If loopback fails, try the resolved LAN address when available.
+- Respect the runtime's network permissions. Retry a restricted read-only check through
+  the approved escalation flow when available. Report actual connectivity or permission
+  failures without inferring that Satellite is stopped. Public health checks need no token.
+- Authenticate MCP requests only after identifying the intended endpoint. Use a configured
+  MCP client or the documented Keychain-backed helper with the permissions required by the
+  runtime. A remote server does not imply access to its Keychain. If authentication is
+  unavailable, report that separate gate. Do not expose or persist credentials.
 
 ## macOS Constraint
 
@@ -129,8 +108,8 @@ rtk /usr/bin/security find-generic-password -s com.ecelyo.local-server -a server
   arguments, or logs.
 
 - Do not expect the server to be present on iPhone or iPad.
-- If Bonjour discovery is unavailable, returns zero servers, or returns multiple servers, stop and
-  ask the user to select or provide the intended server. Do not silently guess `localhost`.
+- If discovery cannot identify the intended server, ask for its current endpoint. Use
+  `localhost` only when a matching local listener is known or confirmed.
 
 ## Network Discovery (mDNS / Bonjour)
 
@@ -176,7 +155,7 @@ First contact has distinct checkpoints:
    supplies a current address, check it the same way. Keep the endpoint in current-session
    memory/current shell only; never persist it.
 2. A successful `GET /` verifies base HTTP reachability only; it does not verify MCP or
-   authentication. Do not repeatedly retry an endpoint that failed from the approved host context.
+   authentication. Retry a transient timeout when appropriate, then report the observed result.
 3. After verifying the intended host, initialize through the registered MCP client or send the
    normative `POST /mcp` request with the authenticated helper. Satellite implements Streamable
    HTTP natively: a JSON-RPC request receives its MCP response directly, and `initialize` returns
@@ -283,9 +262,8 @@ access, HTTP authentication, and the MCP handshake into “Satellite is down.”
 | `POST /mcp` returns HTTP `404`, `405`, or a JSON-RPC error | The HTTP server responded. This is an MCP path/method/version/request issue, not a basic network failure. | Compare the request with `local-server-mcp.md`; report HTTP status and JSON-RPC error code/message. Do not infer that the host is unreachable. |
 | `initialize` succeeds but `tools/list` or `tools/call` returns an MCP error | Transport and initialization worked; the failure is in session handling, tool discovery, arguments, data loading, or the tool itself. | Preserve the JSON-RPC code/message and identify the exact MCP method/tool that failed. |
 
-When the restricted attempt fails, the next action for a read-only connectivity probe is to ask the
-command runner for `require_escalated`, with a concise justification that this is a read-only
-request to the verified local Satellite host. Do not abandon the check after the first sandbox
+When a restricted read-only connectivity probe fails, retry it with `require_escalated`
+when supported, explaining that it checks the discovered Satellite endpoint. Do not abandon the check after the first sandbox
 failure. If the escalation is rejected, report that as a policy blocker and make no claim about
 host reachability. Do not use a browser, a second shell, or another tool as a workaround for a
 rejected approval.
@@ -301,7 +279,7 @@ normal approval flow. Never infer that the item is missing from a sandbox result
 read the token until the intended host has been verified. Use the documented authenticated helper
 for MCP POSTs; it must keep the token in memory and out of command arguments, logs, and output.
 
-If the Bonjour instance belongs to the current Mac and IPv4 fails, check the advertised port with
+If the Bonjour instance may belong to the current Mac, check the advertised port with
 `rtk /usr/sbin/lsof -nP -iTCP:<port> -sTCP:LISTEN`. If it shows a local Satellite listener on IPv6,
 verify `GET /` at the matching bracketed loopback URL (for example `http://[::1]:8080/`) with
 `--noproxy '*'`, then use that verified URL for the MCP endpoint. Keep it scoped to this workflow.
@@ -343,8 +321,8 @@ Every connection failure report must state: the phase (Bonjour, base `GET /`, Ke
 `initialize`, `tools/list`, or tool call); whether it ran restricted or escalated; whether escalation
 was granted, rejected, or unavailable; the resolved host/port source when known; exit code and exact
 stderr or HTTP status; and any JSON-RPC code/message. Never include the token or Authorization
-header. If a failed restricted probe has not been retried with approved host-network access, label
-the result **not yet tested from the host context**.
+header. If a failed restricted probe has not been retried with approved network access, label
+the result **not yet tested outside the sandbox**.
 
 ## Shared Rules
 
