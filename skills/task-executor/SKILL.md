@@ -338,6 +338,11 @@ When requesting information, clarification, permission, approval, or review from
 `? ` thread prefix and set the task state to `in review` while waiting. A request for a human decision
 does not make the task `blocked`; reserve `X ` and `blocked` for a genuine external impediment.
 
+While a required review is pending, start every human-facing message with `🙋‍♂️` and briefly remind
+the reader which review is outstanding and what decision is needed. Include the relevant task or
+pull-request link when available. Repeat the reminder in progress updates and closeouts until the
+review is completed or explicitly waived. Once resolved, record the outcome and stop the reminder.
+
 Do not add agent prefixes, IDs, or additional status labels. Use the active agent platform's
 thread-title operation:
 - In **Codex**: use Codex's thread-title tool.
