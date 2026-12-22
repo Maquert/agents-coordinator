@@ -9,6 +9,18 @@ This is the canonical execution skill for one Ecelyo task per run. Ecelyo is the
 select, claim, update, and close work through the live server. Do not create local task records,
 lock files, or mirrored workflow state.
 
+## Definition, execution and review
+
+Identify the phase from the task's scope and dependencies. Definition tasks establish the bounded
+goal, requirements, specifications, design drafts and acceptance criteria. Ask the human about
+material ambiguity. Definition agents may write documentation and create draft visuals or diagrams.
+They must not implement product changes. Refine downstream tasks with the decisions before execution.
+
+Execute tasks with clear requirements within their scope. After each implementation, inspect the
+diff and affected code for obsolete paths, redundant logic, unused code and other cleanup exposed
+by the change. Remove safe cleanup within scope. For worthwhile cleanup outside the task, create a
+scoped Ecelyo follow-up tied to the tactic goal, with evidence and acceptance criteria.
+
 ## Execution context table
 
 Immediately after reading this skill, display this two-column context table. Fill in values already
@@ -195,8 +207,22 @@ information gate.
 
 ## QA excellence guardian
 
-When the selected task has `agentRole: QA`, QA is an excellence guardian, not only a functional
-tester. The QA task must be executed only after the following review is complete:
+For the main QA task, first analyze the tactic and identify the responsibilities that need expert
+review. Create specialist review tasks in Ecelyo with an explicit role, the relevant skills to load,
+links to designs and pull requests, and testable acceptance criteria. Give each review and fix a
+completed predecessor and make it a prerequisite of main QA. Verify the graph is executable. Collect
+the results and verify fixes and required approvals before closing main QA.
+
+- For design, assign `Product Designer` to compare the implementation with approved designs using
+  screenshots. Screenshots must clearly show the relevant screens, states and details at a useful
+  size. Replace inadequate screenshots and request implementation changes where the design differs.
+  Ask the human for final design approval and record the decision.
+- For code, assign a senior technical role suited to the platform and domain. Name the relevant
+  skills in the review task, such as `icloud-persistence` or `icloud-sync` for iCloud work. Apply the
+  quality checks below within that specialist's scope.
+
+When the selected task has `agentRole: QA`, use the following checks to guide the main review and
+specialist assignments. The main QA task closes after the required reviews and fixes are complete:
 
 1. Reconstruct the dependency chain from the QA task upward: read the QA task, each direct parent,
    and every ancestor until the root task. Review their goals, requirements, acceptance criteria,

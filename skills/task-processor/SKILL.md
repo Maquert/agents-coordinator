@@ -16,6 +16,35 @@ the server supplies one.
 Ecelyo is the only task store. Read and write projects, tactics, tasks, and acceptance criteria
 through the live Ecelyo Satellite. Do not create a parallel local task record or repository mirror.
 
+## Definition, execution, review
+
+Structure tactics around the DER cycle. The first task defines the bounded goal and removes
+ambiguity, implementation tasks execute the agreed work, and the final main QA task coordinates
+review of the integrated result.
+
+- Definition tasks document requirements, expected behavior, specifications, design drafts or
+  diagrams, acceptance criteria, and validation. Assign the appropriate Product Manager or Product
+  Designer role. Definition agents may write documentation and create draft visuals. They do not
+  implement product changes. Ask the human when a material decision is unclear. Once definition is
+  complete, refine the implementation tasks with the decisions and evidence gathered.
+- Execution tasks contain clear, testable work that can proceed autonomously. Assign code
+  implementation to a senior technical role with the relevant platform and domain skills. Include an
+  acceptance criterion to inspect the resulting code for obsolete, redundant, or unused code exposed
+  by the change. Remove safe cleanup within scope and create a scoped follow-up task for worthwhile
+  cleanup outside it, with a connection to the tactic goal.
+- The main QA task reviews the full tactic and creates specialist review tasks for the areas actually
+  affected. Include this coordination and the specialist responsibilities in its acceptance criteria.
+  Assign each review to the relevant role and name the skills it must load. For example, use
+  `Product Designer` for design and screenshot review, and a senior technical role with the relevant
+  platform and domain skills for code review. If the work involves iCloud, name the applicable
+  `icloud-persistence` or `icloud-sync` skill, or both when needed. Inspect available skills for other
+  domains and include the relevant ones in each task's technical details.
+- For visual review, require screenshots that clearly show the relevant screens, states, and details
+  at useful sizes for comparison with the approved designs. The designer must request or produce
+  improved screenshots when the evidence is inadequate and seek human approval of the final design.
+  Give specialist tasks explicit acceptance criteria and `needsHumanReview` values for actual human
+  decisions. Keep dependencies executable so specialist reviews can finish before the main QA closes.
+
 ## Ecelyo Satellite access
 
 Never use a restricted sandbox to talk to Ecelyo Satellite. When the agent is sandboxed, every
@@ -121,32 +150,16 @@ For any explicit backlog-intake request:
      detail would materially change implementation or validation, record it as an open question in
      `## Blockers` or `## Technical details` and ask the human instead of guessing.
 7. Create one Ecelyo acceptance-criteria record per numbered criterion with `POST /tasks/{taskId}/acceptance-criteria` and `{"text":"..."}`.
-8. For every QA task, make QA an excellence guardian rather than a test-only role. Include matching
-   numbered requirements and acceptance criteria that require QA to:
-   - read the full dependency chain from the QA task through every parent and ancestor to the root;
-   - review every pull request in that chain, including diffs, descriptions, checks, review decisions,
-     inline comments, and discussion comments; record why a missing pull request is acceptable when
-     a chain task has no code delivery;
-   - identify new issues, leave actionable review comments on the relevant pull request when the
-     review workflow allows it, and create a separate Ecelyo follow-up task for every actionable
-     finding with source links, evidence, a recommended approach, red flags, an explicit role,
-     priority, `needsHumanReview`, technical details, and acceptance criteria;
-   - verify functional behavior and test coverage, adding or updating automated tests when coverage
-     is missing or incomplete. For bug-fixing tasks, require a regression test that reproduces the
-     defect and prevents recurrence unless technical infeasibility is documented;
-   - assess code clarity, maintainability, architecture, project specifications, error handling,
-     persistence, compatibility, security, accessibility, localization, observability, native APIs,
-     and the applicable platform Human Interface Guidelines;
-   - assess performance and responsiveness, including main-thread blocking, UI freezes, bottlenecks,
-     unnecessary repeated work, resource leaks, cancellation, and appropriate use of concurrency;
-   - if a required specification is missing, stale, or contradictory, ask the human to confirm the
-     intended rule, use `in_review` while waiting, and write or update the specification or create
-     a follow-up task after confirmation.
-   Do not mark the QA task complete while actionable findings, unresolved specification decisions,
-   or follow-up tasks remain. Follow-up tasks must preserve an acyclic executable graph: make them
-   prerequisites of QA with the appropriate predecessor rather than children of an unfinished QA
-   task when the parent-task gate would otherwise prevent them from starting. QA must not be scoped
-   to running existing tests only.
+8. For the main QA task, require analysis of the tactic, its full dependency chain and all associated
+   pull requests. Identify the affected areas and create specialist QA tasks with the roles, skills,
+   evidence and acceptance criteria needed for each. Include functional tests and regression coverage
+   where applicable. For bugs, require a regression test unless technical infeasibility is documented.
+   Require the coordinator to collect review findings, create implementation
+   follow-ups for actionable issues, and verify specialist results before closing the tactic.
+   Specialist reviews and fixes must have completed predecessors so they can start before main QA
+   finishes. Include links, priority, `needsHumanReview`, technical details and acceptance criteria
+   on follow-ups. For missing or contradictory specifications, ask the human and use `in_review`
+   while awaiting the decision.
 9. Use `Trivial` when no priority is supplied and no stronger project rule applies.
 10. Use an agent role that reflects the captured work, such as `Product Manager`, `Developer`, `QA`, `Localization Team`, or `Product Designer`.
 11. Report the created project, tactic, task, priority, role, `needsHumanReview` value, branch slug, due date, acceptance-criteria count, and attached-image count. Use `task-manager-assistant` to make the report actionable and to call out any human decision still needed.
