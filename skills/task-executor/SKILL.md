@@ -21,6 +21,35 @@ diff and affected code for obsolete paths, redundant logic, unused code and othe
 by the change. Remove safe cleanup within scope. For worthwhile cleanup outside the task, create a
 scoped Ecelyo follow-up tied to the tactic goal, with evidence and acceptance criteria.
 
+## Official source retrieval and RAG expansion
+
+Before implementation, read the shared [Official Platform Source Matrix](../platform-sources.md) and
+the task's `### Official sources` list under `## Technical details`. Treat that list as the initial
+retrieval set for the task, not as optional background reading.
+
+1. Consult every source listed for the current phase before making the related design or code
+   decision. Use the official platform HIG or design system during definition/design work, then use
+   the official framework and API documentation during implementation. For iOS or iPadOS UI, this
+   includes the Apple HIG plus the exact SwiftUI or UIKit documentation. For macOS UI, it includes
+   the macOS HIG plus the exact SwiftUI or AppKit documentation.
+2. For a universal or shared Apple implementation, consult the HIG for every supported platform
+   and re-check platform-specific input, navigation, windowing, sizing, keyboard, pointer,
+   accessibility, and presentation guidance while implementing the shared code. Do not infer
+   cross-platform equivalence from a shared source file.
+3. Expand the retrieval set when implementation reveals a narrower symbol, modifier, protocol,
+   lifecycle rule, availability condition, migration note, accessibility requirement, performance
+   constraint, testing API, or release rule. Add the exact official topic page to the task's source
+   ledger before relying on it; never use a guessed API or a search-result summary as evidence.
+4. Maintain a source ledger in the task's available evidence/notes and in the pull-request or
+   closeout summary. For each source, record the direct URL, platform/capability, phase, access
+   date, relevant rule or API, and the implementation or validation decision it informed.
+5. If official sources conflict, are unavailable, or leave a material decision unresolved, stop
+   that decision at the human review gate, record the conflict and URLs, and ask the human. Do not
+   silently choose based on memory or a third-party recommendation.
+6. During QA, verify that the implementation uses the consulted official APIs, respects the listed
+   design guidance for every supported platform, and includes source-backed validation for
+   accessibility, compatibility, testing, and release constraints that apply to the task.
+
 ## Execution context table
 
 Immediately after reading this skill, display this two-column context table. Fill in values already
