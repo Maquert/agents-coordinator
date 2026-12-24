@@ -105,6 +105,14 @@ Use `Not stated` for missing salary or sector information. Use `-` only for CV-d
 - Ask the candidate-additions questions in the same response as the visible table. Until the user answers, label the ATS CV and any tailored letter as provisional; do not imply that they are ready to send.
 - Record application status using the user's exact statement. “CV sent” does not by itself prove a formal application was submitted; distinguish CV sent, contacted, and formally applied, and ask only when the destination field requires a distinction the user has not provided.
 
+## Ecelyo application lifecycle
+
+- Verify the intended Ecelyo system and project by ID through the live Satellite MCP before reading or writing tactics or tasks. Follow the `ecelyo-satellite` discovery and authentication workflow.
+- When the user discards an offer, record the reason and complete the tactic. Close obsolete pending tasks with the discard outcome documented; do not record an application unless one was actually submitted. Restore a completed tactic only when the user needs to resume that same goal. For a distinct new offer, use a separate tactic.
+- When the user confirms an application, record the submission date and complete the submission task. Create or reuse a task titled exactly `Waiting for screening interview` and set it to `wip`. Keep the tactic open while waiting for the employer. Avoid duplicate waiting tasks.
+- On an employer response, record the response and date when known, then finish the waiting task. If the process advances, track the next interview or decision in a new task and keep the tactic open. Complete the tactic only after a final outcome, withdrawal or explicit discard.
+- Synchronise the candidate tracker through its web interface. Mark `Esperando respuesta` only while a response is pending, and record `Descartada` and the submission date according to confirmed facts. Never infer submission from a job link alone.
+
 ## Scoring guidance
 
 - A profile rating of five stars requires strong evidence of the role's core scope and a realistic work-model fit; a compelling mission alone is not enough.
