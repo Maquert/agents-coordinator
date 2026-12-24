@@ -1,56 +1,95 @@
-# Official Platform Source Matrix
+# Platform RAG Appendixes
 
-Use this matrix as the source registry for task planning and execution. Select only the rows
-applicable to the task, but do not omit a required platform source because an implementation is
-shared across platforms.
+These appendixes are a runtime source registry, not a universal reading list. Select only the
+appendix matching the task's actual platform and framework, then consult its linked official
+documentation in real time. Do not load or apply unrelated platform appendixes.
 
-## Source rules
+## Runtime selection rules
 
-1. Prefer first-party platform documentation, official design guidance, and published standards.
-   Treat community posts, forums, and vendor-independent articles as supplementary only; they must
-   not override an applicable official source.
-2. Keep design sources and implementation sources separate. Design work consults the platform's
-   human-interface or design guidance first. Implementation work consults the exact framework/API
-   documentation, availability notes, migration notes, and official samples used by the change.
-3. Record each consulted source as a direct URL with its purpose and the decision or constraint it
-   supplied. Record the consultation date when the source is version-sensitive.
-4. If a required official source is unavailable, contradictory, or does not cover the decision,
-   record the gap and ask the human before treating the decision as settled.
+1. Identify the target platform, framework, and capability before selecting an appendix. If the
+   task targets more than one supported platform, select every matching appendix.
+2. Use official design guidance during definition/design and exact official framework/API pages
+   during implementation and validation. Community posts and search-result summaries are not
+   implementation evidence.
+3. Record each source consulted as a direct URL, phase, access date, and decision or constraint it
+   supplied. Expand the selected appendix with narrower official topic pages as the task requires.
+4. If the task targets a platform outside these appendixes, or the official sources conflict or do
+   not answer a material question, ask the human and record the source gap before proceeding.
 
-## Main capabilities and source families
+## Appendix A — Apple devices and Swift
 
-| Capability | Required source family | Typical evidence |
-| --- | --- | --- |
-| UI, interaction, layout, navigation, controls, visual hierarchy | Platform HIG or official design system | Component choice, interaction pattern, layout and behavior decisions |
-| Framework and API implementation | Official framework/API reference and platform release notes | API availability, signatures, lifecycle, deprecations, compatibility |
-| Accessibility and inclusive interaction | Platform accessibility guidance plus applicable standards | Labels, focus, Dynamic Type/text scaling, contrast, keyboard/assistive input |
-| Persistence, networking, privacy, and security | Official platform framework and security/privacy documentation | Storage model, permissions, data handling, threat and failure decisions |
-| Performance, concurrency, and resource lifecycle | Official performance/concurrency guidance and API contracts | Main-thread isolation, cancellation, memory, rendering and responsiveness decisions |
-| Testing, previews, build, and release | Official testing/build/distribution documentation | Test strategy, simulator/device matrix, build settings and release gates |
+Use for Swift-based Apple work, including iOS, iPadOS, macOS, visionOS, watchOS, tvOS, widgets,
+and other Apple targets.
 
-## Platform source matrix
+### Design sources
 
-| Platform or target | Design source to consult during definition | Implementation sources to consult during execution |
-| --- | --- | --- |
-| Apple iOS | [Human Interface Guidelines — Designing for iOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios) | [SwiftUI](https://developer.apple.com/documentation/swiftui), [UIKit](https://developer.apple.com/documentation/uikit), and the exact API pages used |
-| Apple iPadOS | [Human Interface Guidelines — Designing for iPadOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-ipados) | [SwiftUI](https://developer.apple.com/documentation/swiftui), [UIKit](https://developer.apple.com/documentation/uikit), and the exact iPadOS API pages used |
-| Apple macOS | [Human Interface Guidelines — Designing for macOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos) | [SwiftUI](https://developer.apple.com/documentation/swiftui), [AppKit](https://developer.apple.com/documentation/appkit), and [Mac Catalyst](https://developer.apple.com/documentation/uikit/mac-catalyst) when applicable |
-| Apple watchOS | [Human Interface Guidelines — Designing for watchOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-watchos) | [SwiftUI](https://developer.apple.com/documentation/swiftui), [WatchKit](https://developer.apple.com/documentation/watchkit), and the exact watchOS API pages used |
-| Apple tvOS | [Human Interface Guidelines — Designing for tvOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos) | [SwiftUI](https://developer.apple.com/documentation/swiftui), [UIKit](https://developer.apple.com/documentation/uikit), and the exact tvOS API pages used |
-| Apple visionOS | [Human Interface Guidelines — Designing for visionOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos) | [SwiftUI](https://developer.apple.com/documentation/swiftui), [RealityKit](https://developer.apple.com/documentation/realitykit), [ARKit](https://developer.apple.com/documentation/arkit), and the exact spatial API pages used |
-| Apple widgets, Live Activities, controls, or complications | [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) and the target platform HIG | [WidgetKit](https://developer.apple.com/documentation/widgetkit) and [App Intents](https://developer.apple.com/documentation/appintents) plus the exact feature API pages used |
-| Apple accessibility, localization, or internationalization | [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) | [Apple Accessibility](https://developer.apple.com/accessibility/), [SwiftUI accessibility](https://developer.apple.com/documentation/swiftui/accessibility), and the exact localization/accessibility API pages used |
-| Apple tests, previews, builds, or distribution | Platform HIG when UI evidence is involved | [XCTest](https://developer.apple.com/documentation/xctest), [Swift Testing](https://developer.apple.com/documentation/testing), [Xcode](https://developer.apple.com/documentation/xcode), and the applicable distribution documentation |
-| Android | [Material Design 3](https://m3.material.io/) and the applicable [Android design guidance](https://developer.android.com/design) | [Android Developers](https://developer.android.com/), [Jetpack Compose](https://developer.android.com/develop/ui/compose), and the exact Android API pages used |
-| Web | Applicable standards and design guidance for the target experience | [WHATWG HTML Living Standard](https://html.spec.whatwg.org/), [W3C CSS](https://www.w3.org/Style/CSS/), [W3C WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/), and [MDN Web Docs](https://developer.mozilla.org/en-US/) for browser/API compatibility details |
-| Windows | [Microsoft Fluent 2](https://fluent2.microsoft.design/) | [Microsoft Learn](https://learn.microsoft.com/windows/apps/), [Windows App SDK](https://learn.microsoft.com/windows/apps/windows-app-sdk/), and the exact Windows API pages used |
-| GTK/Linux desktop | [GNOME Human Interface Guidelines](https://developer.gnome.org/hig/) when targeting GNOME | [GTK documentation](https://docs.gtk.org/), the target desktop environment's official documentation, and the exact API pages used |
-| Cross-platform framework | Each target platform's design source above | The framework's official documentation plus every target platform's exact API and compatibility documentation |
+- [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines)
+- [Designing for iOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios)
+- [Designing for iPadOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-ipados)
+- [Designing for macOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos)
+- [Designing for visionOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos)
+- [Designing for watchOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-watchos)
+- [Designing for tvOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos)
 
-## Apple universal-app rule
+Consult the platform-specific HIG for every supported target during definition. A shared SwiftUI
+view targeting iOS and macOS requires both the iOS and macOS HIG; a shared view targeting visionOS
+also requires the visionOS HIG.
 
-For a shared SwiftUI view or other universal Apple implementation, consult the HIG for every
-supported platform during definition. During execution, consult SwiftUI and the exact API pages,
-then re-check each platform HIG for platform-specific input, navigation, windowing, sizing,
-keyboard, pointer, accessibility, and presentation behavior. Do not treat a shared source file as
-evidence that the behavior is identical across platforms.
+### Implementation and validation sources
+
+- [SwiftUI](https://developer.apple.com/documentation/swiftui)
+- [UIKit](https://developer.apple.com/documentation/uikit) for iOS, iPadOS, and UIKit-based targets
+- [AppKit](https://developer.apple.com/documentation/appkit) for macOS-specific behavior
+- [RealityKit](https://developer.apple.com/documentation/realitykit) and [ARKit](https://developer.apple.com/documentation/arkit) for spatial features
+- [WatchKit](https://developer.apple.com/documentation/watchkit) for watchOS-specific behavior
+- [WidgetKit](https://developer.apple.com/documentation/widgetkit) and [App Intents](https://developer.apple.com/documentation/appintents) for widgets, controls, Live Activities, and intents
+- [Apple Accessibility](https://developer.apple.com/accessibility/) and the relevant framework accessibility documentation
+- [XCTest](https://developer.apple.com/documentation/xctest), [Swift Testing](https://developer.apple.com/documentation/testing), and [Xcode](https://developer.apple.com/documentation/xcode) for testing and build validation
+
+Add the exact symbol, availability, migration, concurrency, persistence, security, or testing
+pages used by the task to its source ledger.
+
+## Appendix B — Android and Kotlin
+
+Use for Android implementation written in Kotlin, including native Views and Jetpack Compose.
+
+### Design sources
+
+- [Material Design 3](https://m3.material.io/)
+- [Android design guidance](https://developer.android.com/design)
+
+### Implementation and validation sources
+
+- [Android Developers](https://developer.android.com/)
+- [Jetpack Compose documentation](https://developer.android.com/develop/ui/compose/documentation)
+- [Kotlin documentation](https://kotlinlang.org/docs/)
+- [Android accessibility guidance](https://developer.android.com/guide/topics/ui/accessibility)
+
+Consult the exact Android SDK, Jetpack, Compose, lifecycle, permission, persistence, concurrency,
+testing, or Gradle pages required by the task. Do not assume Compose behavior from general Kotlin
+documentation, or Kotlin behavior from Material guidance.
+
+## Appendix C — React frontend applications
+
+Use for frontend applications built with React. React does not replace the web platform or the
+project's design system; consult each relevant layer.
+
+### Design and accessibility sources
+
+- The repository's official product/design system documentation, when present
+- [W3C WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/)
+- [WHATWG HTML Living Standard](https://html.spec.whatwg.org/)
+- [W3C CSS](https://www.w3.org/Style/CSS/)
+
+### Implementation and validation sources
+
+- [React documentation](https://react.dev/)
+- [React API reference](https://react.dev/reference/react)
+- The official documentation for the repository's actual framework or build tool, such as Next.js,
+  Vite, or Remix, when present
+- [TypeScript documentation](https://www.typescriptlang.org/docs/) when the project uses TypeScript
+- [MDN Web Docs](https://developer.mozilla.org/en-US/) for browser API and compatibility details
+
+Record the actual React version, framework/build tool, browser targets, and exact API or standards
+pages consulted. Do not assume that React documentation covers routing, rendering, CSS, browser
+compatibility, accessibility conformance, or framework-specific behavior.

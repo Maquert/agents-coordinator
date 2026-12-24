@@ -18,31 +18,37 @@ through the live Ecelyo Satellite. Do not create a parallel local task record or
 
 ## Official source retrieval contract
 
-Before intake for any design or implementation task, read the shared [Official Platform Source
-Matrix](../platform-sources.md). Use its capability and platform rows to identify the sources that
-must be consulted; do not treat this matrix as a substitute for reading the linked source pages.
+Before intake for a design or implementation task, identify its actual platform and framework, then
+consult only the matching appendix in the [Platform RAG Appendixes](../platform-sources.md). These
+appendixes are conditional references, not a requirement to load every platform's documentation.
+Use the provided live documentation sources at intake time; do not treat the appendix as a
+substitute for reading the linked source pages.
 
 At intake:
 
 1. Identify every target platform, framework, and capability in scope, including compatibility
    targets for shared or universal implementations.
-2. Select the applicable official sources from the matrix and record a direct URL, the planned
+2. Select the applicable official sources from the matching appendix and record a direct URL, the planned
    phase (`definition`, `design`, `implementation`, or `validation`), and the decision or question
    each source is expected to answer.
 3. Add the source list under `## Technical details` as a `### Official sources` subsection. Include
    the platform HIG or official design system for UI work before implementation is considered
    ready. For a universal Apple view, include every supported platform HIG; for example, an iOS and
    macOS SwiftUI view requires both the iOS and macOS HIG plus SwiftUI and any exact UIKit/AppKit
-   API documentation that implementation may use.
+   API documentation that implementation may use. For Android, select the Kotlin and Android
+   sources that match whether the task uses Compose, Views, or another Android API. For React,
+   select React plus the repository's actual framework/build tool, browser standards, and
+   accessibility sources as applicable.
 4. Add a numbered requirement and matching acceptance criterion that the definition/design phase
    consults the listed design sources and that implementation/validation consults the listed API,
    compatibility, accessibility, testing, or release sources as applicable. Record unresolved or
    contradictory source guidance as a human decision gate; never invent an API or claim a source
    was consulted when it was not.
 
-The executor must preserve this source list, consult it, and expand it with exact topic pages when
-the implementation reveals a narrower API, platform behavior, compatibility condition, or
-validation requirement.
+The executor must preserve this source list, consult it in real time, and expand it with exact topic
+pages when the implementation reveals a narrower API, platform behavior, compatibility condition,
+or validation requirement. If the task targets a platform outside the available appendixes, ask the
+human before registering or planning platform-specific implementation work.
 
 ## Definition, execution, review
 

@@ -23,15 +23,19 @@ scoped Ecelyo follow-up tied to the tactic goal, with evidence and acceptance cr
 
 ## Official source retrieval and RAG expansion
 
-Before implementation, read the shared [Official Platform Source Matrix](../platform-sources.md) and
-the task's `### Official sources` list under `## Technical details`. Treat that list as the initial
-retrieval set for the task, not as optional background reading.
+Before implementation, identify the task's actual platform and framework, consult only the matching
+appendix in the [Platform RAG Appendixes](../platform-sources.md), and read the task's `### Official
+sources` list under `## Technical details`. Treat the selected appendix and task list as the initial
+retrieval set for the task, not as optional background reading. Do not load unrelated platform
+appendixes.
 
 1. Consult every source listed for the current phase before making the related design or code
    decision. Use the official platform HIG or design system during definition/design work, then use
    the official framework and API documentation during implementation. For iOS or iPadOS UI, this
    includes the Apple HIG plus the exact SwiftUI or UIKit documentation. For macOS UI, it includes
-   the macOS HIG plus the exact SwiftUI or AppKit documentation.
+   the macOS HIG plus the exact SwiftUI or AppKit documentation. For Android, use the matching
+   Kotlin, Android SDK, Compose/View, and Material sources. For React, use React plus the actual
+   framework/build tool, browser standards, and accessibility sources in the repository.
 2. For a universal or shared Apple implementation, consult the HIG for every supported platform
    and re-check platform-specific input, navigation, windowing, sizing, keyboard, pointer,
    accessibility, and presentation guidance while implementing the shared code. Do not infer
@@ -48,7 +52,9 @@ retrieval set for the task, not as optional background reading.
    silently choose based on memory or a third-party recommendation.
 6. During QA, verify that the implementation uses the consulted official APIs, respects the listed
    design guidance for every supported platform, and includes source-backed validation for
-   accessibility, compatibility, testing, and release constraints that apply to the task.
+   accessibility, compatibility, testing, and release constraints that apply to the task. If the
+   task targets a platform outside the available appendixes, stop and ask the human before using
+   an unregistered source family.
 
 ## Execution context table
 
@@ -266,7 +272,8 @@ specialist assignments. The main QA task closes after the required reviews and f
    code clarity and maintainability, project specifications, architecture, error handling,
    persistence and compatibility, accessibility, localization, security, and observability as
    applicable. Confirm that the implementation uses the platform's native APIs and follows the
-   platform Human Interface Guidelines (iOS, macOS, Android, web, or the applicable platform).
+   selected platform guidance (Apple HIG, Android/Material guidance, or React/web standards from
+   the selected appendix).
 4. Review performance and responsiveness explicitly: look for main-thread blocking, UI freezes,
    unnecessary repeated work, bottlenecks, memory or resource leaks, poor cancellation, and
    missing concurrency where concurrency is appropriate. Do not add concurrency mechanically when
