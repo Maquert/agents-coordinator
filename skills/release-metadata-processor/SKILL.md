@@ -31,6 +31,14 @@ Read [references/structure.md](references/structure.md) for the canonical Ecelyo
 
 ## Process a release section
 
+For App Store release notes, use Ecelyo tactic descriptions as the primary source. Resolve the
+release system and target version, list its matching tactics, and read their descriptions. Use the
+`## Release notes` sections for user-facing outcomes, checking that the work is included in the
+release and applies to the platform. Combine related outcomes and adapt them to the supported
+locales. Omit purely technical tactics and sections without a user-facing outcome. Use repository
+changes to verify delivery. If a relevant tactic lacks release notes, ask for clarification when
+its outcome cannot be established reliably; do not invent copy.
+
 1. Determine the target marketing version from the repository's source of truth. Do not bump it as part of metadata processing unless the user and the repository's version workflow explicitly authorize that separate change.
 2. Compare the target package with the latest complete package. Preserve the current hierarchy, then add or remove only files required by the target release and its platform capabilities.
 3. Discover the project's supported App Store locales before creating language directories. `en-US` is always required; every additional locale must come from the project's supported-language/store-locale matrix. Do not hard-code `es-ES`, copy a locale from this skill's examples, or create empty language folders for unsupported locales. Keep the same supported-locale set in parity across the platform files that the project actually ships.
