@@ -179,12 +179,16 @@ conversation scheme and the actual identifier for this conversation, such as
 - Set the real `deeplinkUrl` in the same Ecelyo MCP `update_task` call that moves the task to
   `wip`, together with `agentTechnology` when runtime model details are available. Never set `wip`
   first and attach an unverified link later.
-- Set `agentTechnology` to the active model name, version, and reasoning effort in the format
-  `<model> <version> (<effort>)`, for example `sonnet 5.5 (medium)`. Use runtime-reported values.
-  Include only the components the runtime exposes. For example, use `sonnet 5.5` if effort is
-  unavailable or `sonnet (medium)` if the version is unavailable. Omit `agentTechnology` from the
-  update if no components are available. Continue using the agent's platform name for GitHub
-  labels and branch prefixes according to their existing rules.
+- Record the full active model name, version, and reasoning effort in both `agentTechnology`
+  and the task description when claiming a task. Add or update a Markdown section named
+  `## Agent model and effort` in the description, preserving its other content. For example,
+  record `GPT-6 Luna (High)` in both places when that is the active model and effort. Do not
+  shorten a model variant to its family name or omit a known reasoning effort.
+- Use runtime-reported values. Include only components the runtime exposes, and explicitly mark
+  unavailable components as unavailable in the description. If no model details are available,
+  omit `agentTechnology` and record that the model and effort are unavailable in the description.
+  Continue using the agent's platform name for GitHub labels and branch prefixes according to
+  their existing rules.
 - Immediately reread the task through MCP `get_task` and verify that the persisted `deeplinkUrl` exactly matches
   the current conversation's real URL. If it is missing, malformed, or points elsewhere, stop
   before editing or executing the task and report the synchronization problem.
@@ -405,7 +409,8 @@ Before editing, update the selected task in one request using the real conversat
 {
   "state": "wip",
   "deeplinkUrl": "<actual-live-conversation-url>",
-  "agentTechnology": "sonnet 5.5 (medium)"
+  "agentTechnology": "GPT-6 Luna (High)",
+  "description": "<existing task description plus the Agent model and effort section>"
 }
 ```
 
