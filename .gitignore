@@ -7,3 +7,5 @@ skills/.system/
 projects.local.json
 **/memory.md
 gemini/config/projects/
+gemini/config/.remote_plugin_sync_state.lock
+gemini/config/remote_plugin_sync_state.json
