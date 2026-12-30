@@ -115,6 +115,11 @@ Use `Not stated` for missing salary or sector information. Use `-` only for CV-d
 
 ## Scoring guidance
 
+- Evaluate Product Engineer and technical leadership roles through the actual outcomes and daily responsibilities. Give substantial weight to proven software delivery, architecture, debugging, ownership, platform work and technical leadership across domains.
+- Treat mobile and platform achievements as evidence of transferable engineering judgement. Include verified greenfield enterprise cloud work when relevant. Do not frame mobile as the default destination for a generalist product candidate.
+- Distinguish learnable framework or vendor differences from specialist responsibilities that require demonstrated production depth. Avoid counting every missing technology as a separate gap. Assess whether coding agents, existing fundamentals and team support make the transition realistic, including the ability to review and operate the result.
+- Preserve the exact scope of confirmed experience. Do not infer backend, web, cloud services or years of expertise beyond the evidence. Keep remote eligibility, base compensation and mandatory languages as independent constraints.
+
 - A profile rating of five stars requires strong evidence of the role's core scope and a realistic work-model fit; a compelling mission alone is not enough.
 - A CV rating of five stars requires that the ATS CV explicitly covers most required skills, responsibilities, and level signals. A strong real-world profile with weak CV wording should produce a higher profile rating than CV rating. If no current ATS CV exists, use `-` rather than estimating the CV rating.
 - Required skills matter more than nice-to-have skills. Missing keywords lower the CV score only when they are genuinely absent; do not penalise the CV for optional terms that are irrelevant to the user's target.
