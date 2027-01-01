@@ -5,7 +5,7 @@ description: Execute implementation-ready Ecelyo tasks end-to-end with explicit 
 
 # Task Executor
 
-This is the canonical execution skill for one Ecelyo task per run. Ecelyo is the only task store:
+This is the canonical execution skill for Ecelyo tasks, including closely related task groups. Ecelyo is the only task store:
 select, claim, update, and close work through the live server. Do not create local task records,
 lock files, or mirrored workflow state.
 
@@ -155,7 +155,24 @@ including for permission requests, while leaving the decision with the human.
 
 ## Parent-task prerequisite
 
-Before claiming or starting a task, inspect its `parentIds` and read each parent through MCP `get_task`. A task with no parents is eligible under this gate. If it has parents, every parent must have state `finished` before the child may be claimed or work may begin. If any parent is unfinished, blocked, missing, or its state cannot be verified, do not claim or reassign the child, set it to `wip`, create its worktree, or begin implementation; choose another ready task or wait for the prerequisite to finish. Recheck this gate immediately before claiming so a stale task listing cannot bypass it.
+Before claiming or starting a task, inspect its `parentIds` and read each parent through MCP `get_task`. Every parent must be `finished` before the child may start, except for the explicitly assessed joint-execution case below. Recheck this gate immediately before claiming.
+
+### Joint execution of related tasks
+
+Analyze the current task and its descendant tasks, including children that would become eligible as
+their parents finish. Inspect their requirements, dependencies, affected code, and validation needs.
+The agent may decide case by case to claim two or more closely related implementation tasks together
+when they form one coherent, effectively all-or-nothing change. Inform the owner of the selected
+tasks and rationale before execution. Use one worktree, change, and pull request for the group,
+record the actual task links and shared delivery evidence on each task, and validate every task's
+acceptance criteria before closing any affected task.
+
+Parents outside the group must be finished. Within the group, respect dependency ordering where
+needed while parallelizing independent work and sharing validation runs when they cover all criteria.
+Examples include related accessibility fixes, small QA follow-up fixes, and code reduction or cleanup.
+Keep definition and design tasks and pure QA tasks, including final QA, in isolation. Do not group
+unrelated work or claim tasks owned by another agent. If the combined change proves unsuitable, split
+the work and restore accurate task states.
 
 Right before starting work, present:
 
@@ -215,8 +232,8 @@ claim the summary or closeout is complete.
 
 When the user asks for the next task, use MCP `list_tasks` scoped to the intended system and apply
 Ecelyo's priority order and completion-first tactic selection to the returned records. A `wip` task
-belongs to another agent unless the user explicitly reassigns it. Keep one task in progress per
-agent.
+belongs to another agent unless the user explicitly reassigns it. Keep one task or one related
+joint-execution group in progress per agent.
 
 ## Tactic and task-series prioritization
 
@@ -574,7 +591,8 @@ Track timing and effort at the task level so completed work can be compared with
 
 ## Pull request and closeout
 
-Default delivery is one focused commit and one pull request per task. Push the task branch, inspect
+Default delivery is one focused commit and one pull request per task, or one shared delivery for a
+joint-execution group. Push the task branch, inspect
 all review comments, address actionable feedback, and merge according to the task's Ecelyo
 `needsHumanReview` field and project policy, never priority alone.
 Do not mark a task finished merely because code or a pull request exists.
@@ -711,8 +729,9 @@ the final element of the summary.
 
 ## Batch mode
 
-For an explicitly requested batch, execute tasks sequentially. Preserve the presented chain order;
+For an explicitly requested batch, execute tasks sequentially unless the joint-execution rule applies.
+Preserve the presented chain order for independent groups;
 within the currently eligible tasks, resolve the tasks least likely to require human intervention
 first and leave likely review or decision tasks for later whenever the chain permits it. Refresh
-Ecelyo after each completion, never pre-claim the batch, and stop when a task is unavailable,
+Ecelyo after each completion, claim only the assessed group, and stop when a task is unavailable,
 blocked, fails validation, or cannot complete its delivery and cleanup gates.
