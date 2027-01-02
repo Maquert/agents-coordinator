@@ -156,7 +156,7 @@ Show this table as soon as you read this skill, with `Pending` for what setup ha
 
 Complete it before the task enters `wip` or work begins, and then leave it as a fixed snapshot. Use
 verified values only: the exact system, the current numeric endpoint IP, the runtime's model and
-effort, matching branch and worktree names, and what started the run. Otherwise write
+effort, branch and worktree names that match, and what started the run. Otherwise write
 `N/A — <reason>` or `Unavailable — <brief reason>`.
 
 Right before starting work, identify the task:
@@ -243,13 +243,15 @@ before starting. The title never replaces `deeplinkUrl`.
 1. Confirm the repository root, its `AGENTS.md`, the current branch and worktree, and the writable paths
    before inspecting or editing task files.
 2. Work in a dedicated non-main worktree, never in the primary checkout. Honor the repository's location
-   and naming rules. If the required location is not writable, finish read-only discovery, then request
+   rules. If the required location is not writable, finish read-only discovery, then request
    access to that exact path, or offer a permitted location that is already writable. Never relocate
    work silently.
-3. Name both the branch and the worktree directory `<system>_<project>_<tactic>`: lowercase, every run of
-   non-alphanumeric characters as one underscore, none at the ends. If an unrelated branch or worktree
-   holds the name, add `_2`, `_3`, and so on to both and leave the existing ones alone. Verify that they
-   match, and store any change in the task's `branch` field.
+3. Name the branch `<agent>/<system>-<project>-<tactic>`, such as
+   `claude/ecelyo_app-mission_control-mission_control_redesign`. Lowercase each Ecelyo name, turn every run
+   of non-alphanumeric characters into one underscore, and trim underscores at its ends. The worktree
+   directory takes the same name without the agent. If an unrelated branch or worktree holds the name, add
+   `_2`, `_3`, and so on to both and leave the existing ones alone. Verify that they match, and store the
+   full branch name in the task's `branch` field.
 4. Read only the source, tests, scripts, and specifications the task needs. Stay in scope and preserve
    unrelated changes.
 5. Keep build data inside the worktree, with an explicit Derived Data and results path for Xcode. Never

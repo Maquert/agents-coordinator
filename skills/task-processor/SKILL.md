@@ -315,19 +315,20 @@ worktree, include the cleanup requirement in the task's `## Technical details` o
 ## Required task contract
 
 Every task must have an eligible project and tactic, a non-empty goal, an explicit role, an explicit
-`needsHumanReview` value, a canonical lowercase underscore branch slug without an agent prefix,
+`needsHumanReview` value, a canonical lowercase branch slug without an agent prefix,
 and testable acceptance criteria. The review value is independent of priority. A due date is
 required only when supplied by the source, required by project policy, or automatically applicable
 to a bug or `Critical` task under the intake rule above. Use
 `Unknown` or `TBD` only when the source genuinely does not provide the information. If a missing
 detail would materially change implementation or validation, ask instead of guessing.
 
-Build the branch slug as `<system>_<project>_<tactic>` using the exact Ecelyo names. Lowercase each
-name, replace each run of non-alphanumeric characters with one underscore, trim leading and trailing
-underscores, then join the three names with underscores. Store this slug on the task. The executor
-uses the same name for the branch and worktree directory basename. If an unrelated branch or
-worktree already uses it, the executor adds the same `_2`, `_3`, or subsequent available suffix to
-both names and keeps the task's branch assignment aligned. Intake does not create worktrees.
+Build the branch slug as `<system>-<project>-<tactic>` using the exact Ecelyo names, such as
+`ecelyo_app-mission_control-mission_control_redesign`. Lowercase each name, replace each run of
+non-alphanumeric characters with one underscore, and trim leading and trailing underscores, then join
+the three names with hyphens. Store this slug on the task. The executor names the branch
+`<agent>/<slug>` and the worktree directory `<slug>`. If an unrelated branch or worktree already uses
+it, the executor adds the same `_2`, `_3`, or subsequent available suffix to both names and keeps the
+task's branch assignment aligned. Intake does not create worktrees.
 
 Keep tactic structure coherent. Link task relationships only when they represent a real prerequisite
 or ordering constraint, and keep one clear starting point and one clear completion point when the
